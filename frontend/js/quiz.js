@@ -310,16 +310,16 @@ function showPracticeFeedback(idx) {
         : false;
 
     const statusHtml = !ans.selectedText
-        ? `<strong style="color:#FCD34D;">No option selected yet.</strong>`
+        ? `<strong style="color:#B45309;">No option selected yet.</strong>`
         : isCorrect
-        ? `<strong style="color:#86EFAC;">✓ Correct!</strong>`
-        : `<strong style="color:#FCA5A5;">× Incorrect.</strong>`;
+        ? `<strong style="color:#15803D;">✓ Correct!</strong>`
+        : `<strong style="color:#B91C1C;">× Incorrect.</strong>`;
 
     box.style.display = "block";
     box.innerHTML = `
-        <div style="padding:12px 14px;border-radius:10px;background:var(--primary-soft);border:1px solid rgba(37,99,235,0.3);font-size:0.86rem;">
-            <div>${statusHtml} Correct Answer: <strong style="color:#86EFAC;">${escapeHtml(corrText)}</strong></div>
-            ${q.explanation ? `<div style="margin-top:6px;color:var(--text-secondary);"><strong>Explanation:</strong> ${escapeHtml(q.explanation)}</div>` : ""}
+        <div style="padding:12px 14px;border-radius:10px;background:#EFF6FF;border:1px solid #BFDBFE;font-size:0.86rem;color:#0F172A;">
+            <div>${statusHtml} Correct Answer: <strong style="color:#15803D;">${escapeHtml(corrText)}</strong></div>
+            ${q.explanation ? `<div style="margin-top:6px;color:#475569;"><strong>Explanation:</strong> ${escapeHtml(q.explanation)}</div>` : ""}
         </div>
     `;
 }

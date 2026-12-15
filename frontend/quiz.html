@@ -9,7 +9,7 @@
         .exam-shell { width: 100%; max-width: 1320px; margin: 0 auto; padding: 1.5rem; position: relative; z-index: 2; }
         .exam-topbar {
             position: sticky; top: 12px; z-index: 50;
-            background: rgba(24, 24, 29, 0.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            background: #FFFFFF;
             border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.5rem;
             box-shadow: var(--shadow-card); display: flex; justify-content: space-between; align-items: center;
             gap: 16px; margin-bottom: 1.5rem; flex-wrap: wrap;
@@ -17,41 +17,40 @@
         .exam-grid { display: grid; grid-template-columns: 1fr 300px; gap: 22px; align-items: start; }
         .exam-questions-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
         .exam-question-card {
-            background: var(--card-white); border: 1px solid var(--border); border-radius: var(--radius-lg);
+            background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius-lg);
             padding: 1.45rem; box-shadow: var(--shadow-subtle); scroll-margin-top: 100px;
         }
         .exam-q-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-        .exam-q-num { font-size: 0.9rem; font-weight: 800; color: #93C5FD; }
-        .review-pill { font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--warning-soft); color: #FCD34D; border: 1px solid rgba(245,158,11,0.35); }
+        .exam-q-num { font-size: 0.9rem; font-weight: 800; color: var(--primary-dark); }
+        .review-pill { font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
         .exam-q-text { font-size: 1.04rem; font-weight: 600; color: var(--text-main); line-height: 1.6; margin-bottom: 14px; }
         .options-list { display: flex; flex-direction: column; gap: 10px; }
         .option-choice-label {
             display: flex; align-items: center; gap: 12px; padding: 0.9rem 1.05rem;
-            background: rgba(11, 11, 14, 0.75); border: 1px solid var(--border); border-radius: var(--radius-md);
+            background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius-md);
             cursor: pointer; transition: border-color 0.12s ease, background-color 0.12s ease;
         }
-        .option-choice-label:hover { border-color: rgba(255,255,255,0.28); background: rgba(255,255,255,0.05); }
-        .option-choice-label.selected { border-color: var(--primary); background: var(--primary-soft); }
+        .option-choice-label:hover { border-color: #93C5FD; background: #F8FAFC; }
+        .option-choice-label.selected { border-color: var(--primary); background: #EFF6FF; }
         .option-choice-label input[type="radio"] { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
         .opt-letter {
             width: 26px; height: 26px; min-width: 26px; border-radius: 6px;
-            background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+            background: #F1F5F9; border: 1px solid var(--border);
             display: inline-flex; align-items: center; justify-content: center;
             font-size: 0.8rem; font-weight: 800; color: var(--text-main);
         }
         .option-choice-label.selected .opt-letter { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
         .opt-text { font-size: 0.94rem; font-weight: 500; color: var(--text-main); flex: 1; }
         .exam-palette-card {
-            position: sticky; top: 102px; background: var(--card-white);
-            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            position: sticky; top: 102px; background: #FFFFFF;
             border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.35rem; box-shadow: var(--shadow-card);
         }
         .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 1rem 0; }
         .palette-btn { height: 38px; border-radius: 8px; border: 1px solid var(--border); font-weight: 700; font-size: 0.85rem; cursor: pointer; }
-        .palette-btn.unanswered { background: rgba(255,255,255,0.04); color: var(--text-secondary); }
-        .palette-btn.answered { background: var(--success-soft); border-color: rgba(34,197,94,0.45); color: #86EFAC; }
-        .palette-btn.marked { background: var(--warning-soft); border-color: rgba(245,158,11,0.45); color: #FCD34D; }
-        .quiz-bookmark-btn.active { border-color: var(--primary); color: #93C5FD; background: var(--primary-soft); }
+        .palette-btn.unanswered { background: #F8FAFC; color: var(--text-secondary); }
+        .palette-btn.answered { background: #F0FDF4; border-color: #86EFAC; color: #15803D; }
+        .palette-btn.marked { background: #FFFBEB; border-color: #FCD34D; color: #B45309; }
+        .quiz-bookmark-btn.active { border-color: var(--primary); color: var(--primary-dark); background: #EFF6FF; }
         @media (max-width: 960px) {
             .exam-grid { grid-template-columns: 1fr; }
             .exam-palette-card { position: static; order: -1; }
@@ -99,7 +98,7 @@
                     <div style="display:flex;justify-content:space-between;"><span>⚪ Unanswered</span><strong id="paletteUnansweredCount">0</strong></div>
                 </div>
 
-                <button id="submitBtn" type="button" class="primary-btn" style="background:#16A34A;">Submit Examination</button>
+                <button id="submitBtn" type="button" class="primary-btn">Submit Examination</button>
             </aside>
         </div>
     </div>
@@ -109,13 +108,13 @@
             <h3 style="font-size:1.2rem;font-weight:800;margin-bottom:8px;">Confirm Examination Submission</h3>
             <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:1rem;">Please review your completion summary before final server evaluation:</p>
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.25rem;text-align:center;">
-                <div style="padding:10px;border-radius:10px;background:var(--success-soft);border:1px solid rgba(34,197,94,0.35);">
-                    <span style="display:block;font-size:0.72rem;font-weight:700;color:#86EFAC;">Answered</span>
-                    <strong id="sumAnswered" style="font-size:1.2rem;color:#86EFAC;">0</strong>
+                <div style="padding:10px;border-radius:10px;background:#F0FDF4;border:1px solid #BBF7D0;">
+                    <span style="display:block;font-size:0.72rem;font-weight:700;color:#15803D;">Answered</span>
+                    <strong id="sumAnswered" style="font-size:1.2rem;color:#15803D;">0</strong>
                 </div>
-                <div style="padding:10px;border-radius:10px;background:var(--warning-soft);border:1px solid rgba(245,158,11,0.35);">
-                    <span style="display:block;font-size:0.72rem;font-weight:700;color:#FCD34D;">Review</span>
-                    <strong id="sumMarked" style="font-size:1.2rem;color:#FCD34D;">0</strong>
+                <div style="padding:10px;border-radius:10px;background:#FFFBEB;border:1px solid #FDE68A;">
+                    <span style="display:block;font-size:0.72rem;font-weight:700;color:#B45309;">Review</span>
+                    <strong id="sumMarked" style="font-size:1.2rem;color:#B45309;">0</strong>
                 </div>
                 <div style="padding:10px;border-radius:10px;background:var(--bg-secondary);border:1px solid var(--border);">
                     <span style="display:block;font-size:0.72rem;font-weight:700;color:var(--text-secondary);">Unanswered</span>

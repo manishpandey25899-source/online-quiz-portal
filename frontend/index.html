@@ -3,13 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Online Quiz Portal — Smart Examination &amp; Placement Platform</title>
+    <title>Online Quiz Portal — Examination &amp; Placement Platform</title>
     <link rel="stylesheet" href="css/style.css">
     <style>
         .landing-header {
             position: sticky; top: 0; z-index: 1000; width: 100%;
-            background: rgba(11, 11, 14, 0.85);
-            backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            background: #FFFFFF;
             border-bottom: 1px solid var(--border);
         }
         .landing-header-inner {
@@ -21,48 +20,48 @@
         .landing-nav a:hover { color: var(--text-main); }
         .landing-auth-btns { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
         .mobile-menu-btn {
-            display: none; background: transparent; border: 1px solid var(--border);
+            display: none; background: #FFFFFF; border: 1px solid var(--border);
             border-radius: var(--radius-sm); padding: 7px 9px; color: var(--text-main);
         }
         .mobile-menu-drawer {
             display: none; flex-direction: column; gap: 12px; padding: 1.15rem 1.5rem 1.4rem;
-            background: var(--card-solid); border-bottom: 1px solid var(--border);
+            background: #FFFFFF; border-bottom: 1px solid var(--border);
         }
         .mobile-menu-drawer.open { display: flex; }
         .mobile-menu-drawer a { color: var(--text-main); font-size: 0.95rem; font-weight: 600; padding: 4px 0; }
 
-        .landing-hero { position: relative; padding: 4rem 1.5rem 3.5rem; max-width: 1280px; margin: 0 auto; z-index: 2; }
+        .landing-hero { position: relative; padding: 4rem 1.5rem 3.5rem; max-width: 1280px; margin: 0 auto; }
         .hero-split-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 40px; align-items: center; }
         .hero-left, .hero-preview-wrapper { min-width: 0; }
-        .hero-headline { font-size: 3.35rem; font-weight: 800; line-height: 1.08; margin: 1.1rem 0; }
+        .hero-headline { font-size: 3.3rem; font-weight: 800; line-height: 1.08; margin: 1.1rem 0; color: var(--text-main); }
         .hero-lead { font-size: 1.05rem; color: var(--text-secondary); line-height: 1.65; margin-bottom: 2rem; max-width: 520px; }
         .hero-cta-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 
         .preview-window-card {
-            background: var(--card-white); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            background: #FFFFFF;
             border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-card); overflow: hidden;
         }
         .preview-window-header {
-            background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border);
+            background: #F8FAFC; border-bottom: 1px solid var(--border);
             padding: 11px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
         }
         .preview-window-body { padding: 1.35rem; display: flex; flex-direction: column; gap: 12px; }
         .preview-opt-row {
             display: flex; align-items: center; justify-content: space-between; padding: 9px 12px;
-            background: rgba(11,11,14,0.75); border: 1px solid var(--border); border-radius: 10px;
+            background: #FFFFFF; border: 1px solid var(--border); border-radius: 10px;
             font-size: 0.84rem; color: var(--text-main);
         }
-        .preview-opt-row.selected { border-color: var(--primary); background: var(--primary-soft); font-weight: 700; }
+        .preview-opt-row.selected { border-color: var(--primary); background: #EFF6FF; font-weight: 700; color: var(--primary-dark); }
 
-        .landing-section { max-width: 1280px; margin: 4.5rem auto; padding: 0 1.5rem; position: relative; z-index: 2; }
+        .landing-section { max-width: 1280px; margin: 4.5rem auto; padding: 0 1.5rem; }
         .section-header-center { text-align: center; max-width: 680px; margin: 0 auto 2.5rem; }
-        .section-header-center h2 { font-size: 2.1rem; font-weight: 800; margin-top: 10px; }
+        .section-header-center h2 { font-size: 2.05rem; font-weight: 800; margin-top: 10px; }
         .section-header-center p { font-size: 0.98rem; margin-top: 8px; }
 
         .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
         .subjects-bento-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
         .feature-box, .subject-card {
-            background: var(--card-white); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            background: #FFFFFF;
             border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem;
             box-shadow: var(--shadow-subtle); transition: border-color var(--transition-fast);
         }
@@ -72,10 +71,11 @@
         .subject-card p { font-size: 0.82rem; margin-bottom: 12px; }
 
         .cta-banner {
-            background: var(--card-white); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            background: #FFFFFF;
             border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 3.5rem 2rem; text-align: center;
+            box-shadow: var(--shadow-card);
         }
-        .landing-footer { border-top: 1px solid var(--border); padding: 2.5rem 1.5rem; background: rgba(11,11,14,0.9); position: relative; z-index: 2; }
+        .landing-footer { border-top: 1px solid var(--border); padding: 2.5rem 1.5rem; background: #FFFFFF; }
         .footer-bottom-row { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 0.84rem; color: var(--text-muted); }
 
         @media (max-width: 1024px) {
@@ -136,7 +136,7 @@
         <div class="hero-split-grid">
             <div class="hero-left">
                 <span class="badge-pill blue">Server-Verified Examination Platform</span>
-                <h1 class="hero-headline">Test. Learn. <span style="color:#60A5FA;">Prepare.</span></h1>
+                <h1 class="hero-headline">Test. Learn. <span style="color:var(--primary);">Prepare.</span></h1>
                 <p class="hero-lead">
                     Practice core computer science subjects, take timed campus placement mocks, track your daily streak, and review AI-powered performance insights.
                 </p>
@@ -154,15 +154,15 @@
                     </div>
                     <div class="preview-window-body">
                         <div style="display:flex;justify-content:space-between;align-items:center;">
-                            <span style="font-size:0.8rem;font-weight:700;color:#93C5FD;">Question 01 of 15</span>
-                            <span style="font-size:0.75rem;font-weight:700;color:#FCA5A5;background:var(--danger-soft);padding:3px 10px;border-radius:999px;">14:32 Remaining</span>
+                            <span style="font-size:0.8rem;font-weight:700;color:var(--primary-dark);">Question 01 of 15</span>
+                            <span style="font-size:0.75rem;font-weight:700;color:#B91C1C;background:#FEF2F2;border:1px solid #FECACA;padding:3px 10px;border-radius:999px;">14:32 Remaining</span>
                         </div>
                         <div style="font-size:0.98rem;font-weight:700;color:var(--text-main);">
                             Which Java collection maintains elements in natural sorted order?
                         </div>
                         <div style="display:flex;flex-direction:column;gap:8px;">
                             <div class="preview-opt-row"><span>A. HashSet</span></div>
-                            <div class="preview-opt-row selected"><span>B. TreeSet</span><span style="font-size:0.74rem;color:#86EFAC;">Selected</span></div>
+                            <div class="preview-opt-row selected"><span>B. TreeSet</span><span style="font-size:0.74rem;color:#15803D;">Selected</span></div>
                             <div class="preview-opt-row"><span>C. LinkedList</span></div>
                             <div class="preview-opt-row"><span>D. ArrayList</span></div>
                         </div>
@@ -209,16 +209,16 @@
 
     <section id="subjects" class="landing-section">
         <div class="section-header-center">
-            <span class="badge-pill purple">Curriculum</span>
+            <span class="badge-pill blue">Curriculum</span>
             <h2>Core Computer Science &amp; Aptitude Tracks</h2>
             <p>Sign in to access all dynamically managed categories, mocks, and practice sets.</p>
         </div>
 
         <div class="subjects-bento-grid">
-            <a href="login.html" class="subject-card"><div><h3>Java</h3><p>OOP, Collections, Multithreading, JVM.</p></div><span style="font-size:0.78rem;color:#60A5FA;font-weight:700;">Start →</span></a>
-            <a href="login.html" class="subject-card"><div><h3>DBMS &amp; SQL</h3><p>Normalization, Transactions, Joins, Indexes.</p></div><span style="font-size:0.78rem;color:#60A5FA;font-weight:700;">Start →</span></a>
-            <a href="login.html" class="subject-card"><div><h3>OS &amp; Networks</h3><p>Scheduling, Deadlocks, TCP/IP, Routing.</p></div><span style="font-size:0.78rem;color:#60A5FA;font-weight:700;">Start →</span></a>
-            <a href="login.html" class="subject-card"><div><h3>Web &amp; Aptitude</h3><p>HTML, CSS, JS, Quantitative &amp; Reasoning.</p></div><span style="font-size:0.78rem;color:#60A5FA;font-weight:700;">Start →</span></a>
+            <a href="login.html" class="subject-card"><div><h3>Java</h3><p>OOP, Collections, Multithreading, JVM.</p></div><span style="font-size:0.78rem;color:var(--primary);font-weight:700;">Start →</span></a>
+            <a href="login.html" class="subject-card"><div><h3>DBMS &amp; SQL</h3><p>Normalization, Transactions, Joins, Indexes.</p></div><span style="font-size:0.78rem;color:var(--primary);font-weight:700;">Start →</span></a>
+            <a href="login.html" class="subject-card"><div><h3>OS &amp; Networks</h3><p>Scheduling, Deadlocks, TCP/IP, Routing.</p></div><span style="font-size:0.78rem;color:var(--primary);font-weight:700;">Start →</span></a>
+            <a href="login.html" class="subject-card"><div><h3>Web &amp; Aptitude</h3><p>HTML, CSS, JS, Quantitative &amp; Reasoning.</p></div><span style="font-size:0.78rem;color:var(--primary);font-weight:700;">Start →</span></a>
         </div>
     </section>
 
@@ -236,11 +236,10 @@
     <footer class="landing-footer">
         <div class="footer-bottom-row">
             <div>© 2026 Online Quiz Portal. All rights reserved.</div>
-            <div>Carbon Minimal Examination Interface</div>
+            <div>Clean Light Examination Interface</div>
         </div>
     </footer>
 
-    <script src="js/tech-effects.js"></script>
     <script>
         (function () {
             const toggleBtn = document.getElementById("mobileMenuToggle");

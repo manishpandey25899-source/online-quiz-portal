@@ -61,9 +61,9 @@ function showNotification(message, type = "error") {
     const isWarning = type === "warning";
     const isInfo = type === "info";
 
-    const background = isSuccess ? "rgba(16, 42, 28, 0.94)" : isWarning ? "rgba(45, 33, 12, 0.94)" : isInfo ? "rgba(20, 32, 58, 0.94)" : "rgba(48, 16, 20, 0.94)";
-    const border = isSuccess ? "rgba(34, 197, 94, 0.35)" : isWarning ? "rgba(245, 158, 11, 0.35)" : isInfo ? "rgba(37, 99, 235, 0.4)" : "rgba(239, 68, 68, 0.35)";
-    const iconBg = isSuccess ? "#16a34a" : isWarning ? "#d97706" : isInfo ? "#2563eb" : "#dc2626";
+    const background = isSuccess ? "#F0FDF4" : isWarning ? "#FFFBEB" : isInfo ? "#EFF6FF" : "#FEF2F2";
+    const border = isSuccess ? "#BBF7D0" : isWarning ? "#FDE68A" : isInfo ? "#BFDBFE" : "#FECACA";
+    const iconBg = isSuccess ? "#16A34A" : isWarning ? "#D97706" : isInfo ? "#2563EB" : "#DC2626";
     const icon = isSuccess ? "✓" : isWarning ? "!" : isInfo ? "i" : "×";
 
     const el = document.createElement("div");
@@ -72,15 +72,14 @@ function showNotification(message, type = "error") {
         <div style="
             position:fixed;top:24px;left:50%;transform:translateX(-50%);
             width:min(440px, calc(100% - 28px));
-            background:${background};border:1px solid ${border};border-radius:14px;
-            backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+            background:${background};border:1px solid ${border};border-radius:12px;
             padding:12px 16px;display:flex;align-items:center;gap:12px;
-            box-shadow:0 16px 40px rgba(0,0,0,0.55);z-index:99999;
+            box-shadow:0 8px 24px rgba(15,23,42,0.12);z-index:99999;
             font-family:inherit;animation:oqNotificationIn 0.2s ease;
         ">
             <div style="width:30px;height:30px;min-width:30px;border-radius:50%;background:${iconBg};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;">${icon}</div>
-            <div style="flex:1;color:#fafafa;font-size:13.5px;font-weight:600;line-height:1.4;">${escapeHtml(message)}</div>
-            <button type="button" aria-label="Close notification" style="border:none;background:transparent;color:#a1a1aa;font-size:18px;cursor:pointer;padding:2px 6px;" onclick="document.getElementById('oqNotification')?.remove()">×</button>
+            <div style="flex:1;color:#0F172A;font-size:13.5px;font-weight:600;line-height:1.4;">${escapeHtml(message)}</div>
+            <button type="button" aria-label="Close notification" style="border:none;background:transparent;color:#64748B;font-size:18px;cursor:pointer;padding:2px 6px;" onclick="document.getElementById('oqNotification')?.remove()">×</button>
         </div>
     `;
     document.body.appendChild(el);

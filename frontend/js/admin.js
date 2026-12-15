@@ -185,7 +185,7 @@ async function loadQuestions(page = 0) {
                         <div><strong>C:</strong> ${escapeHtml(q.optionC)}</div>
                         <div><strong>D:</strong> ${escapeHtml(q.optionD)}</div>
                     </div>
-                    <div style="font-size:0.82rem;color:#86EFAC;"><strong>Correct:</strong> ${escapeHtml(q.correctAnswer)}</div>
+                    <div style="font-size:0.82rem;color:#15803D;"><strong>Correct:</strong> ${escapeHtml(q.correctAnswer)}</div>
                     ${q.explanation ? `<div style="font-size:0.8rem;color:var(--text-secondary);margin-top:4px;"><strong>Explanation:</strong> ${escapeHtml(q.explanation)}</div>` : ""}
                 </div>
             `;
@@ -704,7 +704,7 @@ document.getElementById("generateAiDraftsBtn")?.addEventListener("click", async 
                         <div style="color:var(--text-secondary);margin-top:4px;">
                             A: ${escapeHtml(q.optionA)} | B: ${escapeHtml(q.optionB)} | C: ${escapeHtml(q.optionC)} | D: ${escapeHtml(q.optionD)}
                         </div>
-                        <div style="color:#86EFAC;margin-top:3px;"><strong>Answer:</strong> ${escapeHtml(q.correctAnswer)}</div>
+                        <div style="color:#15803D;margin-top:3px;"><strong>Answer:</strong> ${escapeHtml(q.correctAnswer)}</div>
                         ${q.explanation ? `<div style="color:var(--text-secondary);margin-top:3px;"><strong>Explanation:</strong> ${escapeHtml(q.explanation)}</div>` : ""}
                     </div>
                 </div>

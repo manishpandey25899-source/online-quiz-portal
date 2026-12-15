@@ -111,10 +111,10 @@
         const isUnanswered = item.status === "NOT_ATTEMPTED" || (!item.selectedOption && !item.selectedText);
 
         const statusBadge = isUnanswered
-            ? `<span style="color:#FCD34D;background:var(--warning-soft);border:1px solid rgba(245,158,11,0.35);padding:4px 12px;border-radius:999px;font-size:0.8rem;font-weight:700;">Not Attempted</span>`
+            ? `<span style="color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;padding:4px 12px;border-radius:999px;font-size:0.8rem;font-weight:700;">Not Attempted</span>`
             : isCorrect
-            ? `<span style="color:#86EFAC;background:var(--success-soft);border:1px solid rgba(34,197,94,0.35);padding:4px 12px;border-radius:999px;font-size:0.8rem;font-weight:700;">✓ Correct</span>`
-            : `<span style="color:#FCA5A5;background:var(--danger-soft);border:1px solid rgba(239,68,68,0.35);padding:4px 12px;border-radius:999px;font-size:0.8rem;font-weight:700;">× Wrong</span>`;
+            ? `<span style="color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;padding:4px 12px;border-radius:999px;font-size:0.8rem;font-weight:700;">✓ Correct</span>`
+            : `<span style="color:#B91C1C;background:#FEF2F2;border:1px solid #FECACA;padding:4px 12px;border-radius:999px;font-size:0.8rem;font-weight:700;">× Wrong</span>`;
 
         const selectedDisplay = isUnanswered
             ? "Not Attempted"
@@ -130,8 +130,8 @@
             : "";
 
         const explanationBlock = item.explanation
-            ? `<div style="margin-top:10px;padding:12px 14px;background:var(--primary-soft);border-left:3px solid var(--primary);border-radius:8px;font-size:0.88rem;color:var(--text-main);">
-                <strong style="display:block;font-size:0.76rem;text-transform:uppercase;color:#93C5FD;margin-bottom:4px;">Explanation</strong>
+            ? `<div style="margin-top:10px;padding:12px 14px;background:#EFF6FF;border-left:3px solid #2563EB;border-radius:8px;font-size:0.88rem;color:#0F172A;">
+                <strong style="display:block;font-size:0.76rem;text-transform:uppercase;color:#1D4ED8;margin-bottom:4px;">Explanation</strong>
                 ${escapeHtml(item.explanation)}
                </div>`
             : "";
@@ -147,7 +147,7 @@
             </div>
             <p><b>${escapeHtml(item.questionText)}</b></p>
             <p><strong>Your Answer:</strong> ${escapeHtml(selectedDisplay)}</p>
-            <p><strong>Correct Answer:</strong> <span style="color:#86EFAC;font-weight:700;">${escapeHtml(correctDisplay)}</span></p>
+            <p><strong>Correct Answer:</strong> <span style="color:#15803D;font-weight:700;">${escapeHtml(correctDisplay)}</span></p>
             ${explanationBlock}
         `;
         container.appendChild(card);

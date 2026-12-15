@@ -216,8 +216,8 @@ async function loadDailyChallengeAndStreak() {
                 const count = Number(day.quizzesCount || 0) + (day.dailyCompleted ? 1 : 0);
                 const heightPct = count === 0 ? 14 : Math.min(100, 35 + count * 22);
                 const activeStyle = day.active
-                    ? "background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);"
-                    : "background: rgba(255, 255, 255, 0.10); box-shadow: none;";
+                    ? "background: #2563EB;"
+                    : "background: #E2E8F0;";
                 const labelStyle = day.isToday ? "color:var(--primary);font-weight:800;" : "";
                 const title = `${day.date}: ${day.quizzesCount || 0} quiz(zes)${day.dailyCompleted ? " + Daily Challenge" : ""}`;
                 return `
@@ -513,8 +513,8 @@ async function loadProfileAndBadges() {
         if (badgesGrid && badgesRes.ok) {
             const badges = await badgesRes.json();
             badgesGrid.innerHTML = (Array.isArray(badges) ? badges : []).map(b => `
-                <div style="padding:10px;border-radius:10px;border:1px solid ${b.unlocked ? "rgba(34, 197, 94, 0.35)" : "var(--border)"};background:${b.unlocked ? "var(--success-soft)" : "var(--bg-secondary)"};opacity:${b.unlocked ? "1" : "0.6"};">
-                    <div style="font-weight:800;font-size:0.82rem;color:${b.unlocked ? "#86EFAC" : "var(--text-main)"};">
+                <div style="padding:10px;border-radius:10px;border:1px solid ${b.unlocked ? "#BBF7D0" : "var(--border)"};background:${b.unlocked ? "#F0FDF4" : "var(--bg-secondary)"};opacity:${b.unlocked ? "1" : "0.65"};">
+                    <div style="font-weight:800;font-size:0.82rem;color:${b.unlocked ? "#15803D" : "var(--text-main)"};">
                         ${b.unlocked ? "🏆 " : "🔒 "}${escapeHtml(b.title)}
                     </div>
                     <div style="font-size:0.73rem;color:var(--text-secondary);margin-top:2px;">${escapeHtml(b.description)}</div>
