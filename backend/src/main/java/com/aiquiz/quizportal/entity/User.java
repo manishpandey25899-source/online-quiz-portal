@@ -20,6 +20,9 @@ public class User {
 
     private String role;
 
+    @Column(name = "enabled")
+    private Boolean enabled = true;
+
     private LocalDateTime createdAt;
 
     public User() {
@@ -63,6 +66,14 @@ public class User {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public Boolean getEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(Boolean enabled) {
+        this.enabled = enabled;
     }
 
     public LocalDateTime getCreatedAt() {

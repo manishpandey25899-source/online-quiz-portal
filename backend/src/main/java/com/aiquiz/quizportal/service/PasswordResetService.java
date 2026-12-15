@@ -47,7 +47,7 @@ public class PasswordResetService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    @Value("${jwt.secret:AIQuizPortalSuperSecretKey2026ForBcaCollegeProjectDevelopmentOnly1234567890}")
+    @Value("${jwt.otp.hmac.secret:${jwt.secret:}}")
     private String hmacSecret;
 
     @Transactional
@@ -195,9 +195,12 @@ public class PasswordResetService {
     }
 
     private String computeHmac(String data) {
+        if (hmacSecret == null || hmacSecret.trim().isEmpty()) {
+            throw new IllegalStateException("OTP_HMAC_SECRET / JWT_SECRET must be configured.");
+        }
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
-            SecretKeySpec secretKey = new SecretKeySpec(hmacSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+            SecretKeySpec secretKey = new SecretKeySpec(hmacSecret.trim().getBytes(StandardCharsets.UTF_8), "HmacSHA256");
             mac.init(secretKey);
             byte[] hmacBytes = mac.doFinal(data.getBytes(StandardCharsets.UTF_8));
             return Base64.getEncoder().encodeToString(hmacBytes);

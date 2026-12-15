@@ -6,384 +6,255 @@
     <title>Online Quiz Portal - Admin Command Center</title>
     <link rel="stylesheet" href="css/style.css">
     <style>
-        .admin-layout-container {
-            width: 100%;
-            max-width: 1380px;
-            margin: 0 auto;
-            position: relative;
-            z-index: 2;
-        }
-
-        .admin-page-box {
-            background: #FFFFFF;
-            border: 1px solid var(--border);
-            border-radius: var(--radius-xl);
-            padding: 2.25rem;
-            box-shadow: var(--shadow-card);
-        }
-
-        /* HEADER */
-        .admin-topbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-bottom: 1.5rem;
-            margin-bottom: 2rem;
-            border-bottom: 1px solid var(--border);
-            gap: 16px;
-        }
-
-        .admin-title-group {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        /* STAT CARDS */
-        .admin-kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 18px;
-            margin-bottom: 2rem;
-        }
-
-        .admin-kpi-card {
-            background: #FDFEFE;
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 1.5rem;
-            position: relative;
-            overflow: hidden;
-            box-shadow: var(--shadow-subtle);
-            transition: all var(--transition-fast);
-        }
-
-        .admin-kpi-card:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-hover);
-            border-color: var(--border-hover);
-        }
-
-        .kpi-label {
-            font-size: 0.82rem;
-            font-weight: 700;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            display: block;
-            margin-bottom: 6px;
-        }
-
-        .kpi-number {
-            font-size: 2.2rem;
-            font-weight: 800;
-            color: var(--text-main);
-            line-height: 1.1;
-        }
-
-        .kpi-card-blue { border-top: 4px solid var(--primary); }
-        .kpi-card-purple { border-top: 4px solid var(--secondary); }
-        .kpi-card-mint { border-top: 4px solid var(--mint-dark); }
-
-        /* SECTIONS */
-        .admin-card-section {
-            background: #FFFFFF;
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 1.75rem;
-            margin-bottom: 1.75rem;
-            box-shadow: var(--shadow-subtle);
-        }
-
-        .admin-card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1.25rem;
-            padding-bottom: 1rem;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .admin-card-header h2 {
-            font-size: 1.25rem;
-            font-weight: 800;
-            color: var(--text-main);
-        }
-
-        /* QUESTION FORM GRID */
-        .form-grid-styled {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 14px;
-        }
-
-        .form-grid-styled .col-full {
-            grid-column: span 2;
-        }
-
-        /* QUESTIONS LIST (Overrides inline styles from admin.js) */
-        #questionList {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            max-height: 520px;
-            overflow-y: auto;
-            padding-right: 6px;
-        }
-
-        #questionList > div {
-            background: #FAFBFD !important;
-            border: 1px solid var(--border) !important;
-            border-radius: var(--radius-md) !important;
-            padding: 1.25rem !important;
-            margin: 0 !important;
-            box-shadow: none !important;
-            transition: all var(--transition-fast) !important;
-        }
-
-        #questionList > div:hover {
-            background: #FFFFFF !important;
-            border-color: var(--primary) !important;
-            box-shadow: var(--shadow-subtle) !important;
-        }
-
-        #questionList p {
-            font-size: 0.92rem !important;
-            margin-bottom: 6px !important;
-            color: var(--text-main) !important;
-        }
-
-        #questionList p b {
-            color: var(--text-secondary) !important;
-            font-size: 0.8rem;
-            text-transform: uppercase;
-        }
-
-        #questionList button {
-            width: auto !important;
-            padding: 8px 16px !important;
-            border-radius: 8px !important;
-            font-size: 0.85rem !important;
-            font-weight: 700 !important;
-            display: inline-flex !important;
-            align-items: center !important;
-            margin-right: 8px !important;
-            margin-bottom: 0 !important;
-            margin-top: 8px !important;
-        }
-
-        /* DYNAMIC TABLES OVERRIDES */
-        #attemptList table,
-        #userList table {
-            width: 100% !important;
-            border-collapse: separate !important;
-            border-spacing: 0 !important;
-            border: 1px solid var(--border) !important;
-            border-radius: var(--radius-md) !important;
-            overflow: hidden !important;
-        }
-
-        #attemptList th,
-        #userList th {
-            background: var(--bg-secondary) !important;
-            color: var(--text-secondary) !important;
-            font-size: 0.78rem !important;
-            font-weight: 700 !important;
-            text-transform: uppercase !important;
-            letter-spacing: 0.05em !important;
-            padding: 12px 16px !important;
-            border-bottom: 1px solid var(--border) !important;
-            border-top: none !important;
-            border-left: none !important;
-            border-right: none !important;
-        }
-
-        #attemptList td,
-        #userList td {
-            padding: 14px 16px !important;
-            font-size: 0.9rem !important;
-            color: var(--text-main) !important;
-            border-bottom: 1px solid var(--border) !important;
-            border-top: none !important;
-            border-left: none !important;
-            border-right: none !important;
-            background: #FFFFFF !important;
-        }
-
-        #attemptList tr:last-child td,
-        #userList tr:last-child td {
-            border-bottom: none !important;
-        }
-
-        #attemptList tr:hover td,
-        #userList tr:hover td {
-            background: #F8FAFD !important;
-        }
-
-        @media (max-width: 900px) {
-            .admin-kpi-grid {
-                grid-template-columns: 1fr;
-            }
-            .form-grid-styled {
-                grid-template-columns: 1fr;
-            }
-            .form-grid-styled .col-full {
-                grid-column: span 1;
-            }
+        .admin-layout-container { width: 100%; max-width: 1380px; margin: 0 auto; position: relative; z-index: 2; }
+        .admin-page-box { background: var(--card-white); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 2rem; box-shadow: var(--shadow-card); }
+        .admin-topbar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 1.35rem; margin-bottom: 1.75rem; border-bottom: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
+        .admin-title-group { display: flex; align-items: center; gap: 14px; }
+        .admin-kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 1.75rem; }
+        .admin-kpi-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.2rem; }
+        .kpi-label { font-size: 0.76rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; display: block; margin-bottom: 6px; }
+        .kpi-number { font-size: 1.8rem; font-weight: 800; color: var(--text-main); line-height: 1.1; }
+        .admin-card-section { background: rgba(11, 11, 14, 0.45); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.45rem; margin-bottom: 1.4rem; }
+        .admin-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.1rem; padding-bottom: 0.85rem; border-bottom: 1px solid var(--border); gap: 12px; flex-wrap: wrap; }
+        .admin-card-header h2 { font-size: 1.15rem; font-weight: 800; color: var(--text-main); }
+        .form-grid-styled { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+        .form-grid-styled .col-full { grid-column: span 2; }
+        .admin-q-item { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.1rem; margin-bottom: 10px; }
+        @media (max-width: 1024px) { .admin-kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 768px) {
+            .admin-kpi-grid { grid-template-columns: 1fr; }
+            .form-grid-styled { grid-template-columns: 1fr; }
+            .form-grid-styled .col-full { grid-column: span 1; }
         }
     </style>
 </head>
 <body>
-
-    <div class="dashboard-container" style="padding: 2rem 1.5rem;">
+    <div class="dashboard-container" style="padding: 1.75rem 1.25rem;">
         <div class="admin-layout-container">
-            <div class="admin-page-box dashboard-box admin-page">
-
-                <!-- TOP BAR -->
-                <div class="admin-topbar admin-header">
-                    <div class="admin-title-group admin-brand">
-                        <div class="brand-logo admin-brand-logo" style="width:48px; height:48px; font-size:1.25rem;">OQ</div>
+            <div class="admin-page-box dashboard-box">
+                <div class="admin-topbar">
+                    <div class="admin-title-group">
+                        <div class="brand-logo" style="width:46px; height:46px; font-size:1.2rem;">OQ</div>
                         <div>
-                            <span class="badge-pill purple admin-badge" style="margin-bottom: 4px;">System Administration</span>
-                            <h1 style="font-size:1.6rem; font-weight:800; color:var(--text-main); margin:0;">Admin Command Center</h1>
+                            <span class="badge-pill purple" style="margin-bottom: 4px;">System Administration</span>
+                            <h1 style="font-size:1.5rem; font-weight:800; margin:0;">Admin Command Center</h1>
                         </div>
                     </div>
 
-                    <div style="display:flex; gap:10px; align-items:center;">
-                        <button id="loadBtn" class="primary-btn" type="button" style="width:auto; padding:10px 18px; font-size:0.88rem;">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
-                            <span>Refresh Data</span>
-                        </button>
-                        <button onclick="window.location.href='dashboard.html'" class="secondary-btn admin-back" type="button" style="padding:10px 18px; font-size:0.88rem;">
-                            <span>Dashboard</span>
-                        </button>
+                    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                        <button id="openAiGeneratorBtn" class="primary-btn" type="button" style="width:auto; padding:10px 16px; font-size:0.86rem;">AI Question Generator</button>
+                        <button id="openBulkImportBtn" class="secondary-btn" type="button" style="padding:10px 16px; font-size:0.86rem;">Bulk Import (CSV/JSON)</button>
+                        <button id="loadBtn" class="secondary-btn" type="button" style="padding:10px 16px; font-size:0.86rem;">Refresh Data</button>
+                        <button onclick="window.location.href='dashboard.html'" class="secondary-btn" type="button" style="padding:10px 16px; font-size:0.86rem;">Student Dashboard</button>
                     </div>
                 </div>
 
-                <!-- KPI STATISTICS (IDs preserved) -->
-                <div class="admin-kpi-grid admin-stats">
-                    <div class="admin-kpi-card kpi-card-blue admin-stat-card users-card tilt-card">
-                        <span class="kpi-label admin-stat-label">Total Registered Users</span>
-                        <div class="kpi-number admin-stat-value" id="totalUsers">0</div>
-                    </div>
-
-                    <div class="admin-kpi-card kpi-card-purple admin-stat-card attempts-card tilt-card">
-                        <span class="kpi-label admin-stat-label">Total Quiz Attempts</span>
-                        <div class="kpi-number admin-stat-value" id="totalAttempts">0</div>
-                    </div>
-
-                    <div class="admin-kpi-card kpi-card-mint admin-stat-card questions-card tilt-card">
-                        <span class="kpi-label admin-stat-label">Total Question Pool</span>
-                        <div class="kpi-number admin-stat-value" id="totalQuestions">0</div>
-                    </div>
+                <div class="admin-kpi-grid">
+                    <div class="admin-kpi-card"><span class="kpi-label">Users</span><div class="kpi-number" id="totalUsers">0</div></div>
+                    <div class="admin-kpi-card"><span class="kpi-label">Questions</span><div class="kpi-number" id="totalQuestions">0</div></div>
+                    <div class="admin-kpi-card"><span class="kpi-label">Attempts</span><div class="kpi-number" id="totalAttempts">0</div></div>
+                    <div class="admin-kpi-card"><span class="kpi-label">Categories</span><div class="kpi-number" id="totalCategories">0</div></div>
+                    <div class="admin-kpi-card"><span class="kpi-label">Avg Score</span><div class="kpi-number" id="avgPlatformScore">0%</div></div>
                 </div>
 
-                <!-- ADD QUESTION FORM (IDs preserved) -->
-                <section class="admin-card-section admin-section">
-                    <div class="admin-card-header admin-section-header">
+                <section class="admin-card-section">
+                    <div class="admin-card-header">
+                        <div>
+                            <h2>Category Management</h2>
+                            <p style="font-size:0.84rem;color:var(--text-secondary);">Create, rename, or remove empty subject tracks dynamically.</p>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <input type="text" id="newCategoryName" placeholder="New subject name..." style="width:220px;">
+                            <button id="addCategoryBtn" type="button" class="primary-btn" style="width:auto;padding:10px 16px;font-size:0.86rem;">Add Category</button>
+                        </div>
+                    </div>
+                    <div id="categoryListContainer" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+                </section>
+
+                <section class="admin-card-section">
+                    <div class="admin-card-header">
                         <div>
                             <h2>Add New Assessment Question</h2>
-                            <p style="font-size:0.85rem; color:var(--text-secondary); margin-top:2px;">Publish a new evaluated item to any category from 1 to 11.</p>
+                            <p style="font-size:0.84rem; color:var(--text-secondary);">Add a question with standardized A/B/C/D answer key and student explanation.</p>
                         </div>
                         <span class="badge-pill blue">Question Creator</span>
                     </div>
 
-                    <div class="form-grid-styled question-form">
+                    <div class="form-grid-styled">
                         <div class="col-full">
-                            <label style="font-size:0.85rem; font-weight:700; color:var(--text-main); margin-bottom:4px; display:block;">Question Statement</label>
-                            <input type="text" id="questionText" placeholder="e.g. Which of the following is not a Java primitive type?">
+                            <label style="font-size:0.84rem;font-weight:700;display:block;margin-bottom:4px;">Question Statement</label>
+                            <input type="text" id="questionText" placeholder="Enter question text">
                         </div>
-
+                        <div><label style="font-size:0.84rem;font-weight:700;display:block;margin-bottom:4px;">Option A</label><input type="text" id="optionA" placeholder="Option A text"></div>
+                        <div><label style="font-size:0.84rem;font-weight:700;display:block;margin-bottom:4px;">Option B</label><input type="text" id="optionB" placeholder="Option B text"></div>
+                        <div><label style="font-size:0.84rem;font-weight:700;display:block;margin-bottom:4px;">Option C</label><input type="text" id="optionC" placeholder="Option C text"></div>
+                        <div><label style="font-size:0.84rem;font-weight:700;display:block;margin-bottom:4px;">Option D</label><input type="text" id="optionD" placeholder="Option D text"></div>
                         <div>
-                            <label style="font-size:0.85rem; font-weight:700; color:var(--text-main); margin-bottom:4px; display:block;">Option A</label>
-                            <input type="text" id="optionA" placeholder="Option A text">
+                            <label style="font-size:0.84rem;font-weight:700;display:block;margin-bottom:4px;">Correct Answer</label>
+                            <select id="correctAnswer"><option value="A">Option A</option><option value="B">Option B</option><option value="C">Option C</option><option value="D">Option D</option></select>
                         </div>
-
                         <div>
-                            <label style="font-size:0.85rem; font-weight:700; color:var(--text-main); margin-bottom:4px; display:block;">Option B</label>
-                            <input type="text" id="optionB" placeholder="Option B text">
+                            <label style="font-size:0.84rem;font-weight:700;display:block;margin-bottom:4px;">Category</label>
+                            <select id="categoryId"><option value="">Select Category</option></select>
                         </div>
-
-                        <div>
-                            <label style="font-size:0.85rem; font-weight:700; color:var(--text-main); margin-bottom:4px; display:block;">Option C</label>
-                            <input type="text" id="optionC" placeholder="Option C text">
+                        <div class="col-full">
+                            <label style="font-size:0.84rem;font-weight:700;display:block;margin-bottom:4px;">Explanation (Shown in Answer Key &amp; Practice Mode)</label>
+                            <textarea id="explanation" rows="2" placeholder="Optional explanation for students..."></textarea>
                         </div>
-
-                        <div>
-                            <label style="font-size:0.85rem; font-weight:700; color:var(--text-main); margin-bottom:4px; display:block;">Option D</label>
-                            <input type="text" id="optionD" placeholder="Option D text">
-                        </div>
-
-                        <div>
-                            <label style="font-size:0.85rem; font-weight:700; color:var(--text-main); margin-bottom:4px; display:block;">Correct Answer Value</label>
-                            <input type="text" id="correctAnswer" placeholder="Exact answer matching one option">
-                        </div>
-
-                        <div>
-                            <label style="font-size:0.85rem; font-weight:700; color:var(--text-main); margin-bottom:4px; display:block;">Category ID (1-11)</label>
-                            <input type="number" id="categoryId" placeholder="Category Number (1 - 11)" min="1" max="11">
-                        </div>
-
-                        <div class="col-full" style="margin-top:6px;">
-                            <button id="addQuestionBtn" class="login-btn" type="button" style="width:auto; padding:12px 24px;">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                                <span>Save & Add Question</span>
-                            </button>
+                        <div class="col-full">
+                            <button id="addQuestionBtn" class="login-btn" type="button" style="width:auto; padding:12px 24px;">Save &amp; Add Question</button>
                         </div>
                     </div>
                 </section>
 
-                <!-- QUESTIONS MANAGEMENT (ID preserved) -->
-                <section class="admin-card-section admin-section">
-                    <div class="admin-card-header admin-section-header">
+                <section class="admin-card-section">
+                    <div class="admin-card-header">
                         <div>
                             <h2>Question Repository</h2>
-                            <p style="font-size:0.85rem; color:var(--text-secondary); margin-top:2px;">Review, modify, or delete questions currently active in the database.</p>
+                            <p style="font-size:0.84rem; color:var(--text-secondary);">Search, filter by category, edit via modal, or delete questions.</p>
                         </div>
-                        <span class="badge-pill gray">Live Questions</span>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                            <input type="text" id="qSearchInput" placeholder="Search questions or explanations..." style="width:240px;">
+                            <select id="qFilterCategory" style="width:190px;"><option value="">All Categories</option></select>
+                        </div>
                     </div>
 
-                    <div class="admin-list">
-                        <div id="questionList"></div>
+                    <div id="questionList"></div>
+
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem;gap:12px;flex-wrap:wrap;">
+                        <span id="qPageInfo" style="font-size:0.84rem;color:var(--text-secondary);font-weight:600;">Page 1</span>
+                        <div style="display:flex;gap:8px;">
+                            <button type="button" id="qPrevPageBtn" class="secondary-btn" style="padding:7px 14px;font-size:0.82rem;">← Previous</button>
+                            <button type="button" id="qNextPageBtn" class="secondary-btn" style="padding:7px 14px;font-size:0.82rem;">Next →</button>
+                        </div>
                     </div>
                 </section>
 
-                <!-- QUIZ ATTEMPTS (ID preserved) -->
-                <section class="admin-card-section admin-section">
-                    <div class="admin-card-header admin-section-header">
+                <section class="admin-card-section">
+                    <div class="admin-card-header">
                         <div>
                             <h2>Student Assessment Records</h2>
-                            <p style="font-size:0.85rem; color:var(--text-secondary); margin-top:2px;">Review raw attempt logs submitted by registered students.</p>
+                            <p style="font-size:0.84rem; color:var(--text-secondary);">Server-verified student scores, modes, and durations.</p>
                         </div>
-                        <span class="badge-pill blue">Submission Audit</span>
+                        <select id="attemptFilterCategory" style="width:200px;"><option value="">All Categories</option></select>
                     </div>
 
-                    <div class="admin-table-wrapper table-wrapper" id="attemptList"></div>
+                    <div class="table-wrapper" id="attemptList"></div>
+
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem;gap:12px;flex-wrap:wrap;">
+                        <span id="attPageInfo" style="font-size:0.84rem;color:var(--text-secondary);font-weight:600;">Page 1</span>
+                        <div style="display:flex;gap:8px;">
+                            <button type="button" id="attPrevPageBtn" class="secondary-btn" style="padding:7px 14px;font-size:0.82rem;">← Previous</button>
+                            <button type="button" id="attNextPageBtn" class="secondary-btn" style="padding:7px 14px;font-size:0.82rem;">Next →</button>
+                        </div>
+                    </div>
                 </section>
 
-                <!-- USERS MANAGEMENT (ID preserved) -->
-                <section class="admin-card-section admin-section">
-                    <div class="admin-card-header admin-section-header">
+                <section class="admin-card-section">
+                    <div class="admin-card-header">
                         <div>
-                            <h2>User & Permissions Directory</h2>
-                            <p style="font-size:0.85rem; color:var(--text-secondary); margin-top:2px;">Manage user roles and registered account privileges.</p>
+                            <h2>User &amp; Permissions Directory</h2>
+                            <p style="font-size:0.84rem; color:var(--text-secondary);">Search accounts, manage roles, or enable/disable user access.</p>
                         </div>
-                        <span class="badge-pill mint">Identity & RBAC</span>
+                        <input type="text" id="userSearchInput" placeholder="Search name, email, or role..." style="width:240px;">
                     </div>
-
-                    <div class="admin-table-wrapper table-wrapper" id="userList"></div>
+                    <div class="table-wrapper" id="userList"></div>
                 </section>
-
             </div>
         </div>
     </div>
 
-    <!-- TECH EFFECTS ENGINE -->
-    <script src="js/tech-effects.js"></script>
+    <!-- MODALS -->
+    <div id="editQuestionModal" class="modal-overlay" onclick="if(event.target.id==='editQuestionModal')this.style.display='none'">
+        <div class="modal-card" style="max-width:680px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                <h3 style="font-size:1.2rem;font-weight:800;">Edit Question</h3>
+                <button type="button" onclick="document.getElementById('editQuestionModal').style.display='none'" style="border:none;background:none;color:var(--text-secondary);font-size:1.5rem;cursor:pointer;">&times;</button>
+            </div>
+            <input type="hidden" id="editQuestionId">
+            <div class="form-grid-styled">
+                <div class="col-full"><label style="font-size:0.82rem;font-weight:700;">Question</label><input type="text" id="editQuestionText"></div>
+                <div><label style="font-size:0.82rem;font-weight:700;">Option A</label><input type="text" id="editOptionA"></div>
+                <div><label style="font-size:0.82rem;font-weight:700;">Option B</label><input type="text" id="editOptionB"></div>
+                <div><label style="font-size:0.82rem;font-weight:700;">Option C</label><input type="text" id="editOptionC"></div>
+                <div><label style="font-size:0.82rem;font-weight:700;">Option D</label><input type="text" id="editOptionD"></div>
+                <div>
+                    <label style="font-size:0.82rem;font-weight:700;">Correct Answer</label>
+                    <select id="editCorrectAnswer"><option value="A">Option A</option><option value="B">Option B</option><option value="C">Option C</option><option value="D">Option D</option></select>
+                </div>
+                <div>
+                    <label style="font-size:0.82rem;font-weight:700;">Category</label>
+                    <select id="editCategoryId"></select>
+                </div>
+                <div class="col-full"><label style="font-size:0.82rem;font-weight:700;">Explanation</label><textarea id="editExplanation" rows="3"></textarea></div>
+            </div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:1.25rem;">
+                <button type="button" class="secondary-btn" onclick="document.getElementById('editQuestionModal').style.display='none'">Cancel</button>
+                <button type="button" id="saveEditQuestionBtn" class="primary-btn" style="width:auto;padding:10px 20px;">Save Changes</button>
+            </div>
+        </div>
+    </div>
 
-    <!-- EXISTING ADMIN JAVASCRIPT -->
+    <div id="categoryModal" class="modal-overlay" onclick="if(event.target.id==='categoryModal')this.style.display='none'">
+        <div class="modal-card" style="max-width:420px;">
+            <h3 style="font-size:1.15rem;font-weight:800;margin-bottom:1rem;">Rename Category</h3>
+            <input type="hidden" id="catModalId">
+            <input type="text" id="catModalName" placeholder="Category name">
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:1rem;">
+                <button type="button" class="secondary-btn" onclick="document.getElementById('categoryModal').style.display='none'">Cancel</button>
+                <button type="button" id="saveCategoryEditBtn" class="primary-btn" style="width:auto;padding:9px 18px;">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="bulkImportModal" class="modal-overlay" onclick="if(event.target.id==='bulkImportModal')this.style.display='none'">
+        <div class="modal-card" style="max-width:680px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                <h3 style="font-size:1.2rem;font-weight:800;">Bulk Question Import (CSV / JSON)</h3>
+                <button type="button" onclick="document.getElementById('bulkImportModal').style.display='none'" style="border:none;background:none;color:var(--text-secondary);font-size:1.5rem;cursor:pointer;">&times;</button>
+            </div>
+            <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:10px;">
+                CSV headers: <code>questionText,optionA,optionB,optionC,optionD,correctAnswer,explanation,categoryId</code> (or <code>categoryName</code>). Or paste a JSON array.
+            </p>
+            <input type="file" id="bulkFileInput" accept=".csv,.json,.txt" style="margin-bottom:10px;">
+            <textarea id="bulkImportTextarea" rows="8" placeholder='[{"questionText":"What is JVM?","optionA":"Java Virtual Machine","optionB":"...","optionC":"...","optionD":"...","correctAnswer":"A","explanation":"...","categoryId":1}]'></textarea>
+            <div id="bulkResultBox" style="font-size:0.8rem;color:var(--text-secondary);white-space:pre-wrap;margin-top:8px;"></div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:1rem;">
+                <button type="button" class="secondary-btn" onclick="document.getElementById('bulkImportModal').style.display='none'">Close</button>
+                <button type="button" id="submitBulkImportBtn" class="primary-btn" style="width:auto;padding:10px 20px;">Import Questions</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="aiGeneratorModal" class="modal-overlay" onclick="if(event.target.id==='aiGeneratorModal')this.style.display='none'">
+        <div class="modal-card" style="max-width:680px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                <h3 style="font-size:1.2rem;font-weight:800;">AI Question Generator (Admin Approval Required)</h3>
+                <button type="button" onclick="document.getElementById('aiGeneratorModal').style.display='none'" style="border:none;background:none;color:var(--text-secondary);font-size:1.5rem;cursor:pointer;">&times;</button>
+            </div>
+            <div class="form-grid-styled" style="margin-bottom:12px;">
+                <div><label style="font-size:0.82rem;font-weight:700;">Subject Category</label><select id="aiCategorySelect"></select></div>
+                <div><label style="font-size:0.82rem;font-weight:700;">Topic Focus</label><input type="text" id="aiTopicInput" placeholder="e.g. Multithreading, Joins"></div>
+                <div>
+                    <label style="font-size:0.82rem;font-weight:700;">Difficulty</label>
+                    <select id="aiDifficultySelect"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select>
+                </div>
+                <div>
+                    <label style="font-size:0.82rem;font-weight:700;">Count</label>
+                    <select id="aiCountSelect"><option value="3">3 Questions</option><option value="5" selected>5 Questions</option><option value="10">10 Questions</option></select>
+                </div>
+            </div>
+            <button type="button" id="generateAiDraftsBtn" class="primary-btn" style="margin-bottom:12px;">Generate Draft Questions</button>
+            <div id="aiDraftsPreview" style="max-height:300px;overflow-y:auto;"></div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:1rem;">
+                <button type="button" class="secondary-btn" onclick="document.getElementById('aiGeneratorModal').style.display='none'">Close</button>
+                <button type="button" id="approveAiDraftsBtn" class="primary-btn" style="display:none;width:auto;padding:10px 20px;">Approve &amp; Save Selected</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/tech-effects.js"></script>
     <script src="js/api-config.js"></script>
     <script src="js/admin.js"></script>
-
 </body>
 </html>

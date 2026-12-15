@@ -17,10 +17,13 @@ public class JwtUtil {
     private final long expirationMs;
 
     public JwtUtil(
-            @Value("${jwt.secret:AIQuizPortalSuperSecretKey2026ForBcaCollegeProjectDevelopmentOnly1234567890}") String secret,
+            @Value("${jwt.secret:}") String secret,
             @Value("${jwt.expiration:86400000}") long expirationMs
     ) {
-        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        if (secret == null || secret.trim().length() < 32) {
+            throw new IllegalStateException("JWT_SECRET (jwt.secret) must be configured with at least 32 characters.");
+        }
+        this.key = Keys.hmacShaKeyFor(secret.trim().getBytes(StandardCharsets.UTF_8));
         this.expirationMs = expirationMs;
     }
 

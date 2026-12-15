@@ -14,6 +14,7 @@ public class UserPrincipal implements UserDetails {
     private final String name;
     private final String email;
     private final String role;
+    private final boolean enabled;
     private final Collection<? extends GrantedAuthority> authorities;
 
     public UserPrincipal(User user) {
@@ -21,6 +22,7 @@ public class UserPrincipal implements UserDetails {
         this.name = user.getName();
         this.email = user.getEmail();
         this.role = user.getRole() != null ? user.getRole().toLowerCase() : "student";
+        this.enabled = !Boolean.FALSE.equals(user.getEnabled());
         this.authorities = Collections.singletonList(
                 new SimpleGrantedAuthority("ROLE_" + this.role.toUpperCase())
         );
@@ -74,6 +76,6 @@ public class UserPrincipal implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return enabled;
     }
 }

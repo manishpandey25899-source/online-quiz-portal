@@ -1,5 +1,6 @@
 package com.aiquiz.quizportal.config;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -18,6 +19,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.Arrays;
+import java.util.Map;
 
 @Configuration
 @EnableWebSecurity
@@ -26,6 +28,8 @@ public class SecurityConfig {
 
     @Autowired
     private JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -42,33 +46,43 @@ public class SecurityConfig {
                 .authenticationEntryPoint((request, response, authException) -> {
                     response.setContentType("application/json");
                     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                    response.getWriter().write("{\"error\": \"Unauthorized\", \"message\": \"" + authException.getMessage() + "\"}");
+                    objectMapper.writeValue(response.getWriter(), Map.of(
+                            "error", "Unauthorized",
+                            "message", "Authentication required"
+                    ));
                 })
                 .accessDeniedHandler((request, response, accessDeniedException) -> {
                     response.setContentType("application/json");
                     response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-                    response.getWriter().write("{\"error\": \"Forbidden\", \"message\": \"Access Denied\"}");
+                    objectMapper.writeValue(response.getWriter(), Map.of(
+                            "error", "Forbidden",
+                            "message", "Access Denied"
+                    ));
                 })
             )
             .authorizeHttpRequests(auth -> auth
                 // Public endpoints
-                .requestMatchers("/", "/test", "/api/auth/**").permitAll()
+                .requestMatchers("/", "/test", "/api/health").permitAll()
+                .requestMatchers("/api/auth/login", "/api/auth/register",
+                        "/api/auth/forgot-password", "/api/auth/verify-otp", "/api/auth/reset-password").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/categories/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/questions/category/**").permitAll()
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                 // Admin-only endpoints
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/questions", "/api/questions/paged").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/questions/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/questions/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/questions/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/categories/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/categories/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/categories/**").hasRole("ADMIN")
                 .requestMatchers("/api/attempts/admin/**").hasRole("ADMIN")
 
-                // Authenticated student / user endpoints
-                .requestMatchers(HttpMethod.POST, "/api/attempts/save").authenticated()
-                .requestMatchers("/api/attempts/user/**").authenticated()
+                // Authenticated student / user endpoints (including sanitized quiz questions)
+                .requestMatchers("/api/auth/me", "/api/auth/change-password").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/questions/category/**").authenticated()
+                .requestMatchers("/api/attempts/**").authenticated()
                 .requestMatchers("/api/bookmarks/**").authenticated()
                 .requestMatchers("/api/daily-challenge/**").authenticated()
                 .requestMatchers("/api/practice/**").authenticated()

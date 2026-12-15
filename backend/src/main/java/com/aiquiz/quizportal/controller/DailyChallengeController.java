@@ -1,6 +1,7 @@
 package com.aiquiz.quizportal.controller;
 
 import com.aiquiz.quizportal.config.UserPrincipal;
+import com.aiquiz.quizportal.dto.QuizSubmissionRequest;
 import com.aiquiz.quizportal.service.DailyChallengeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -12,11 +13,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/daily-challenge")
-@CrossOrigin(origins = {
-        "http://127.0.0.1:5500",
-        "http://localhost:5500",
-        "https://comforting-gumdrop-a9db8a.netlify.app"
-})
 public class DailyChallengeController {
 
     @Autowired
@@ -34,18 +30,23 @@ public class DailyChallengeController {
 
     @PostMapping("/submit")
     public ResponseEntity<?> submitDailyChallenge(
-            @RequestBody Map<String, Object> body,
+            @RequestBody QuizSubmissionRequest request,
             @AuthenticationPrincipal UserPrincipal principal) {
 
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("message", "Authentication required"));
         }
 
-        Integer score = body.get("score") != null ? Integer.parseInt(body.get("score").toString()) : 0;
-        Integer totalQuestions = body.get("totalQuestions") != null ? Integer.parseInt(body.get("totalQuestions").toString()) : 5;
+        if (request == null || request.getAnswers() == null || request.getAnswers().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "message", "Submitted answers are required for server-side evaluation."
+            ));
+        }
 
         try {
-            Map<String, Object> result = dailyChallengeService.submitDailyChallenge(principal.getId(), score, totalQuestions);
+            Map<String, Object> result = dailyChallengeService.submitDailyChallengeAnswers(
+                    principal.getId(), request.getAnswers()
+            );
             return ResponseEntity.ok(result);
         } catch (IllegalArgumentException ex) {
             return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));

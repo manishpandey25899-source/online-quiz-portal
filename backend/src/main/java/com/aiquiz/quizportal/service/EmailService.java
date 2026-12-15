@@ -40,6 +40,9 @@ public class EmailService {
     @Value("${app.mail.from-name:${MAIL_FROM_NAME:AI Quiz Portal}}")
     private String mailFromName;
 
+    @Value("${app.dev-mode:false}")
+    private boolean devMode = true;
+
     @PostConstruct
     public void logEmailConfigStatus() {
         if (isSmtpConfigured()) {
@@ -49,14 +52,19 @@ public class EmailService {
                     maskIdentifier(getEffectiveUsername()),
                     getEffectiveFrom(),
                     getEffectiveFromName());
-        } else {
+        } else if (devMode) {
             logger.info("EmailService initialized in DEV MODE (SMTP credentials not configured; OTP will be printed to console)");
+        } else {
+            logger.warn("EmailService initialized WITHOUT SMTP credentials and dev-mode=false. OTP emails will fail safely.");
         }
     }
 
     public void sendOtpEmail(String toEmail, String otp) {
         if (!isSmtpConfigured()) {
-            // Strictly only in local development / unconfigured credentials mode
+            if (!devMode) {
+                throw new IllegalStateException("Email service is not configured. Please configure SMTP credentials.");
+            }
+            // Strictly only in local development mode
             logger.info("[DEV MODE ONLY] Password Reset OTP for {}: {}", toEmail, otp);
             System.out.println("==================================================");
             System.out.println("[DEV MODE ONLY] Password Reset OTP for " + toEmail + " is: " + otp);

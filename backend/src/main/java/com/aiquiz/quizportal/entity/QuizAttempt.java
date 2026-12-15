@@ -28,6 +28,12 @@ public class QuizAttempt {
     @Column(name = "end_time")
     private LocalDateTime endTime;
 
+    @Column(name = "mode", length = 30)
+    private String mode = "STANDARD";
+
+    @Column(name = "time_taken_seconds")
+    private Integer timeTakenSeconds;
+
     public QuizAttempt() {
     }
 
@@ -85,5 +91,21 @@ public class QuizAttempt {
 
     public void setEndTime(LocalDateTime endTime) {
         this.endTime = endTime;
+    }
+
+    public String getMode() {
+        return mode;
+    }
+
+    public void setMode(String mode) {
+        this.mode = mode;
+    }
+
+    public Integer getTimeTakenSeconds() {
+        return timeTakenSeconds;
+    }
+
+    public void setTimeTakenSeconds(Integer timeTakenSeconds) {
+        this.timeTakenSeconds = timeTakenSeconds;
     }
 }

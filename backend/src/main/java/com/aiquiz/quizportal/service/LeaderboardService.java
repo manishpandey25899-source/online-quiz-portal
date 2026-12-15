@@ -45,7 +45,7 @@ public class LeaderboardService {
         unranked.setRank(-1);
         unranked.setUserId(userId);
         Optional<User> uOpt = userRepository.findById(userId);
-        unranked.setName(uOpt.map(User::getName).orElse("Student"));
+        unranked.setName(formatDisplayName(uOpt.map(User::getName).orElse("Student")));
         unranked.setQuizzesTaken(0);
         unranked.setTotalScore(0);
         unranked.setTotalQuestions(0);

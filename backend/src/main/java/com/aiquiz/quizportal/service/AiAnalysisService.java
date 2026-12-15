@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 @Service
@@ -32,6 +33,9 @@ public class AiAnalysisService {
     private String geminiModel;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final Map<Integer, CachedAnalysis> analysisCache = new ConcurrentHashMap<>();
+
+    private record CachedAnalysis(int attemptCount, Integer latestAttemptId, Map<String, Object> payload) {}
 
     public Map<String, Object> analyzeUserPerformance(Integer userId) {
         List<QuizAttempt> attempts = quizAttemptRepository.findByUserId(userId);
@@ -120,9 +124,20 @@ public class AiAnalysisService {
         response.put("placementReadinessScore", placementReadiness);
         response.put("categoryBreakdown", categoryBreakdown);
 
+        Integer latestAttemptId = attempts.stream()
+                .map(QuizAttempt::getId)
+                .filter(Objects::nonNull)
+                .max(Integer::compareTo)
+                .orElse(0);
+
+        CachedAnalysis cached = analysisCache.get(userId);
+        if (cached != null && cached.attemptCount() == attempts.size() && Objects.equals(cached.latestAttemptId(), latestAttemptId)) {
+            return new LinkedHashMap<>(cached.payload());
+        }
+
         // Attempt Gemini AI Analysis if API key is present
         boolean aiSuccess = false;
-        if (geminiApiKey != null && !geminiApiKey.trim().isEmpty() && !geminiApiKey.startsWith("${")) {
+        if (isGeminiConfigured()) {
             try {
                 Map<String, Object> aiResult = callGeminiForAnalysis(attempts.size(), overallPct, categoryBreakdown, strongCategories, weakCategories);
                 if (aiResult != null) {
@@ -144,7 +159,115 @@ public class AiAnalysisService {
             response.put("aiPowered", false);
         }
 
+        analysisCache.put(userId, new CachedAnalysis(attempts.size(), latestAttemptId, new LinkedHashMap<>(response)));
         return response;
+    }
+
+    public boolean isGeminiConfigured() {
+        return geminiApiKey != null && !geminiApiKey.trim().isEmpty() && !geminiApiKey.startsWith("${");
+    }
+
+    /**
+     * Generates draft multiple-choice questions via Gemini for Admin review.
+     * Drafts are NEVER persisted automatically; the admin reviews and approves them.
+     */
+    public Map<String, Object> generateQuestionsWithAi(String categoryName, String topic, String difficulty, int count) {
+        int safeCount = Math.min(10, Math.max(1, count));
+        String cleanTopic = (topic != null && !topic.trim().isEmpty()) ? topic.trim() : categoryName;
+        String cleanDiff = (difficulty != null && !difficulty.trim().isEmpty()) ? difficulty.trim() : "Intermediate";
+
+        if (!isGeminiConfigured()) {
+            return Map.of(
+                    "aiPowered", false,
+                    "message", "GEMINI_API_KEY is not configured on the server. Set GEMINI_API_KEY in environment variables to enable AI question drafting.",
+                    "questions", Collections.emptyList()
+            );
+        }
+
+        try {
+            SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+            factory.setConnectTimeout(8000);
+            factory.setReadTimeout(20000);
+            RestTemplate restTemplate = new RestTemplate(factory);
+
+            String url = "https://generativelanguage.googleapis.com/v1beta/models/" + geminiModel + ":generateContent?key=" + geminiApiKey.trim();
+
+            String prompt = "You are a computer science exam author. Generate " + safeCount + " high-quality, non-trivial multiple-choice questions.\n" +
+                    "- Subject: " + categoryName + "\n" +
+                    "- Topic: " + cleanTopic + "\n" +
+                    "- Difficulty: " + cleanDiff + "\n\n" +
+                    "Return ONLY a valid JSON array (no markdown fences, no commentary). Each element must have exactly these keys:\n" +
+                    "[\n" +
+                    "  {\n" +
+                    "    \"questionText\": \"...\",\n" +
+                    "    \"optionA\": \"...\",\n" +
+                    "    \"optionB\": \"...\",\n" +
+                    "    \"optionC\": \"...\",\n" +
+                    "    \"optionD\": \"...\",\n" +
+                    "    \"correctAnswer\": \"A\",\n" +
+                    "    \"explanation\": \"1-2 concise sentences explaining why the correct option is right.\"\n" +
+                    "  }\n" +
+                    "]\n" +
+                    "Important: correctAnswer MUST be exactly one uppercase letter: A, B, C, or D.";
+
+            Map<String, Object> part = Collections.singletonMap("text", prompt);
+            Map<String, Object> content = Collections.singletonMap("parts", Collections.singletonList(part));
+            Map<String, Object> requestBody = Collections.singletonMap("contents", Collections.singletonList(content));
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
+
+            ResponseEntity<String> response = restTemplate.postForEntity(url, entity, String.class);
+            if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
+                JsonNode root = objectMapper.readTree(response.getBody());
+                JsonNode candidateText = root.path("candidates").path(0).path("content").path("parts").path(0).path("text");
+                if (!candidateText.isMissingNode()) {
+                    String rawJson = candidateText.asText().trim();
+                    if (rawJson.startsWith("```")) {
+                        rawJson = rawJson.replaceAll("^```[a-zA-Z]*\\s*", "").replaceAll("```$", "").trim();
+                    }
+                    JsonNode arrayNode = objectMapper.readTree(rawJson);
+                    List<Map<String, Object>> drafts = new ArrayList<>();
+                    if (arrayNode.isArray()) {
+                        for (JsonNode item : arrayNode) {
+                            String correct = item.path("correctAnswer").asText("").trim().toUpperCase();
+                            if (!Arrays.asList("A", "B", "C", "D").contains(correct)) {
+                                correct = "A";
+                            }
+                            Map<String, Object> q = new LinkedHashMap<>();
+                            q.put("questionText", item.path("questionText").asText("").trim());
+                            q.put("optionA", item.path("optionA").asText("").trim());
+                            q.put("optionB", item.path("optionB").asText("").trim());
+                            q.put("optionC", item.path("optionC").asText("").trim());
+                            q.put("optionD", item.path("optionD").asText("").trim());
+                            q.put("correctAnswer", correct);
+                            q.put("explanation", item.path("explanation").asText("").trim());
+                            if (!q.get("questionText").toString().isEmpty()) {
+                                drafts.add(q);
+                            }
+                        }
+                    }
+                    return Map.of(
+                            "aiPowered", true,
+                            "message", "Generated " + drafts.size() + " draft questions for admin review.",
+                            "questions", drafts
+                    );
+                }
+            }
+        } catch (Exception ex) {
+            return Map.of(
+                    "aiPowered", false,
+                    "message", "AI service failed to generate questions right now. Please try again or add questions manually.",
+                    "questions", Collections.emptyList()
+            );
+        }
+
+        return Map.of(
+                "aiPowered", false,
+                "message", "No questions returned by AI service.",
+                "questions", Collections.emptyList()
+        );
     }
 
     private void populateRuleBasedInsights(Map<String, Object> response, int quizCount, double overallPct,

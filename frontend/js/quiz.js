@@ -1,1028 +1,610 @@
+// ============================================================================
+// SINGLE-PAGE SCROLLABLE EXAMINATION ENGINE
+// Supports Timed Exam, Placement Mocks, Daily Challenge, and Untimed Practice
+// ============================================================================
+
 let questions = [];
-let currentQuestion = 0;
-let userAnswers = [];
-
+let userAnswers = [];       // Array of { selectedOption: "A"|"B"|"C"|"D"|"", selectedText: "..." }
+let markedForReview = [];   // Array of booleans
+let optionOrders = [];      // Shuffled option mappings per question
 let quizSubmitted = false;
-let timer = null;
+let timerInterval = null;
+let tabSwitchCount = 0;
+let bookmarkedIds = new Set();
 
-
-// ==========================================
-// QUIZ SESSION
-// ==========================================
-
-let quizSessionId =
-    localStorage.getItem("quizSessionId");
-
-
+const quizSessionId = localStorage.getItem("quizSessionId");
 if (!quizSessionId) {
-
-    alert(
-        "Invalid quiz session. Please start the quiz again."
-    );
-
-    window.location.href =
-        "dashboard.html";
+    window.location.href = "dashboard.html";
 }
 
+const quizMode = (localStorage.getItem("quizMode") || "STANDARD").toUpperCase();
+const isPracticeMode = quizMode === "PRACTICE";
+const isDailyChallenge = quizMode === "DAILY_CHALLENGE";
+const quizTitle = localStorage.getItem("quizTitle") || "Online Assessment";
+const durationMinutes = parseInt(localStorage.getItem("quizDurationMinutes") || "15", 10);
 
-// ==========================================
-// QUIZ START TIME
-// ==========================================
-
-let quizStartTime =
-    localStorage.getItem("quizStartTime");
-
-
+let quizStartTime = localStorage.getItem("quizStartTime");
 if (!quizStartTime) {
-
-    quizStartTime =
-        new Date().toISOString();
-
-    localStorage.setItem(
-        "quizStartTime",
-        quizStartTime
-    );
+    quizStartTime = new Date().toISOString();
+    localStorage.setItem("quizStartTime", quizStartTime);
 }
 
-
-// ==========================================
-// RESTORE ANSWERS
-// ==========================================
-
-let savedAnswers =
-    localStorage.getItem("quizLiveAnswers");
-
-
-if (savedAnswers) {
-
-    try {
-
-        userAnswers =
-            JSON.parse(savedAnswers);
-
-    } catch (error) {
-
-        userAnswers = [];
-
-    }
-}
-
-
-// ==========================================
-// LOAD QUESTIONS
-// ==========================================
-
+// ============================================================================
+// LOAD QUESTIONS & RESTORE STATE
+// ============================================================================
 function loadQuestions() {
-
-    let storedQuestions =
-        localStorage.getItem("aiQuestions");
-
-
-    if (!storedQuestions) {
-
-        alert(
-            "No Questions Found."
-        );
-
-        window.location.href =
-            "dashboard.html";
-
+    const raw = localStorage.getItem("aiQuestions");
+    if (!raw) {
+        window.location.href = "dashboard.html";
         return false;
     }
-
-
     try {
-
-        questions =
-            JSON.parse(storedQuestions);
-
-
-        if (
-            !Array.isArray(questions) ||
-            questions.length === 0
-        ) {
-
-            alert(
-                "No Questions Found."
-            );
-
-            window.location.href =
-                "dashboard.html";
-
+        questions = JSON.parse(raw);
+        if (!Array.isArray(questions) || questions.length === 0) {
+            window.location.href = "dashboard.html";
             return false;
         }
-
-
-        console.log(
-            "Questions Loaded:",
-            questions
-        );
-
-
-        return true;
-
-    } catch (error) {
-
-        console.log(
-            "Question Parse Error:",
-            error
-        );
-
-        alert(
-            "Questions Parse Error."
-        );
-
-        window.location.href =
-            "dashboard.html";
-
+    } catch (e) {
+        window.location.href = "dashboard.html";
         return false;
     }
+
+    // Restore or initialize answers
+    try {
+        const saved = JSON.parse(localStorage.getItem("quizLiveAnswers") || "null");
+        if (Array.isArray(saved) && saved.length === questions.length) {
+            userAnswers = saved;
+        } else {
+            userAnswers = questions.map(() => ({ selectedOption: "", selectedText: "" }));
+        }
+    } catch (e) {
+        userAnswers = questions.map(() => ({ selectedOption: "", selectedText: "" }));
+    }
+
+    // Restore or initialize mark-for-review flags
+    try {
+        const savedMarks = JSON.parse(localStorage.getItem("quizMarkedReview") || "null");
+        if (Array.isArray(savedMarks) && savedMarks.length === questions.length) {
+            markedForReview = savedMarks;
+        } else {
+            markedForReview = questions.map(() => false);
+        }
+    } catch (e) {
+        markedForReview = questions.map(() => false);
+    }
+
+    // Restore or create deterministic-per-session shuffled option order
+    try {
+        const savedOrder = JSON.parse(localStorage.getItem("quizOptionMap") || "null");
+        if (Array.isArray(savedOrder) && savedOrder.length === questions.length) {
+            optionOrders = savedOrder;
+        } else {
+            optionOrders = questions.map(q => buildShuffledOptions(q));
+            localStorage.setItem("quizOptionMap", JSON.stringify(optionOrders));
+        }
+    } catch (e) {
+        optionOrders = questions.map(q => buildShuffledOptions(q));
+        localStorage.setItem("quizOptionMap", JSON.stringify(optionOrders));
+    }
+
+    return true;
 }
 
+function buildShuffledOptions(q) {
+    const base = [
+        { originalKey: "A", text: q.optionA || "" },
+        { originalKey: "B", text: q.optionB || "" },
+        { originalKey: "C", text: q.optionC || "" },
+        { originalKey: "D", text: q.optionD || "" }
+    ].filter(o => o.text !== "");
 
-// ==========================================
-// LOAD CURRENT QUESTION
-// ==========================================
+    // Fisher-Yates shuffle (enabled for graded/mock/practice)
+    for (let i = base.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [base[i], base[j]] = [base[j], base[i]];
+    }
+    const displayLabels = ["A", "B", "C", "D"];
+    return base.map((item, idx) => ({
+        displayLabel: displayLabels[idx] || String(idx + 1),
+        originalKey: item.originalKey,
+        text: item.text
+    }));
+}
 
-function loadQuestion() {
+// ============================================================================
+// LOAD USER BOOKMARK IDS
+// ============================================================================
+async function loadBookmarks() {
+    if (!localStorage.getItem("authToken")) return;
+    try {
+        const res = await apiFetch("/api/bookmarks/ids", { skipAuthRedirect: true });
+        if (res.ok) {
+            const ids = await res.json();
+            if (Array.isArray(ids)) {
+                bookmarkedIds = new Set(ids);
+                updateBookmarkButtons();
+            }
+        }
+    } catch (e) {}
+}
 
-    if (questions.length === 0) {
+function updateBookmarkButtons() {
+    document.querySelectorAll(".quiz-bookmark-btn").forEach(btn => {
+        const qId = Number(btn.getAttribute("data-qid"));
+        const active = bookmarkedIds.has(qId);
+        btn.textContent = active ? "★ Bookmarked" : "☆ Bookmark";
+        btn.classList.toggle("active", active);
+    });
+}
+
+// ============================================================================
+// RENDER SINGLE-PAGE QUESTIONS & PALETTE
+// ============================================================================
+function renderExam() {
+    const titleEl = document.getElementById("quizHeaderTitle");
+    const badgeEl = document.getElementById("quizCategoryBadge");
+    if (titleEl) titleEl.innerText = quizTitle;
+    if (badgeEl) {
+        badgeEl.innerText = isPracticeMode
+            ? `Practice Mode • ${questions.length} Questions`
+            : `${questions.length} Questions • Evaluated Session`;
+    }
+
+    const listEl = document.getElementById("questionsListContainer");
+    if (!listEl) return;
+    listEl.innerHTML = "";
+
+    questions.forEach((q, idx) => {
+        const opts = optionOrders[idx] || [];
+        const currentAns = userAnswers[idx] || { selectedOption: "", selectedText: "" };
+        const isMarked = Boolean(markedForReview[idx]);
+
+        const card = document.createElement("div");
+        card.className = "exam-question-card";
+        card.id = `question-card-${idx}`;
+
+        const optionsHtml = opts.map(opt => {
+            const isChecked = currentAns.selectedOption === opt.originalKey && currentAns.selectedText === opt.text;
+            return `
+                <label class="option-choice-label ${isChecked ? "selected" : ""}">
+                    <input type="radio" name="q_${idx}" value="${escapeHtml(opt.originalKey)}" data-text="${escapeHtml(opt.text)}" ${isChecked ? "checked" : ""}>
+                    <span class="opt-letter">${escapeHtml(opt.displayLabel)}</span>
+                    <span class="opt-text">${escapeHtml(opt.text)}</span>
+                </label>
+            `;
+        }).join("");
+
+        const practiceControls = isPracticeMode ? `
+            <button type="button" class="secondary-btn check-practice-btn" data-index="${idx}" style="padding:7px 14px;font-size:0.8rem;">
+                Check Answer &amp; Explanation
+            </button>
+        ` : "";
+
+        card.innerHTML = `
+            <div class="exam-q-header">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <span class="exam-q-num">Question ${idx + 1} of ${questions.length}</span>
+                    <span class="review-pill" id="reviewPill-${idx}" style="display:${isMarked ? "inline-flex" : "none"};">Marked for Review</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="secondary-btn quiz-bookmark-btn" data-qid="${q.id}" style="padding:5px 11px;font-size:0.78rem;">
+                        ${bookmarkedIds.has(q.id) ? "★ Bookmarked" : "☆ Bookmark"}
+                    </button>
+                    <button type="button" class="secondary-btn mark-review-btn" data-index="${idx}" style="padding:5px 11px;font-size:0.78rem;">
+                        ${isMarked ? "Unmark Review" : "Mark for Review"}
+                    </button>
+                    <button type="button" class="secondary-btn clear-ans-btn" data-index="${idx}" style="padding:5px 11px;font-size:0.78rem;">
+                        Clear Response
+                    </button>
+                </div>
+            </div>
+            <p class="exam-q-text">${escapeHtml(q.questionText)}</p>
+            <div class="options-list" id="options-list-${idx}">
+                ${optionsHtml}
+            </div>
+            ${practiceControls ? `<div style="margin-top:12px;">${practiceControls}</div>` : ""}
+            <div id="practiceFeedback-${idx}" class="practice-feedback-box" style="display:none;margin-top:12px;"></div>
+        `;
+
+        listEl.appendChild(card);
+    });
+
+    // Attach option change listeners
+    questions.forEach((_, idx) => {
+        const radios = document.querySelectorAll(`input[name="q_${idx}"]`);
+        radios.forEach(radio => {
+            radio.addEventListener("change", () => {
+                const selectedOption = radio.value;
+                const selectedText = radio.getAttribute("data-text") || "";
+                userAnswers[idx] = { selectedOption, selectedText };
+                persistLiveState();
+
+                // Update selected highlight cleanly inside this card only
+                const container = document.getElementById(`options-list-${idx}`);
+                container.querySelectorAll(".option-choice-label").forEach(lbl => lbl.classList.remove("selected"));
+                radio.closest(".option-choice-label")?.classList.add("selected");
+
+                updatePaletteAndProgress();
+            });
+        });
+    });
+
+    // Mark for Review buttons
+    document.querySelectorAll(".mark-review-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-index"));
+            markedForReview[idx] = !markedForReview[idx];
+            btn.textContent = markedForReview[idx] ? "Unmark Review" : "Mark for Review";
+            const pill = document.getElementById(`reviewPill-${idx}`);
+            if (pill) pill.style.display = markedForReview[idx] ? "inline-flex" : "none";
+            persistLiveState();
+            updatePaletteAndProgress();
+        });
+    });
+
+    // Clear Response buttons
+    document.querySelectorAll(".clear-ans-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-index"));
+            userAnswers[idx] = { selectedOption: "", selectedText: "" };
+            document.querySelectorAll(`input[name="q_${idx}"]`).forEach(r => { r.checked = false; });
+            document.getElementById(`options-list-${idx}`)?.querySelectorAll(".option-choice-label")
+                .forEach(lbl => lbl.classList.remove("selected"));
+            persistLiveState();
+            updatePaletteAndProgress();
+        });
+    });
+
+    // Bookmark toggle buttons
+    document.querySelectorAll(".quiz-bookmark-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+            const qId = Number(btn.getAttribute("data-qid"));
+            const active = bookmarkedIds.has(qId);
+            try {
+                const res = await apiFetch(`/api/bookmarks/${qId}`, { method: active ? "DELETE" : "POST" });
+                if (res.ok) {
+                    if (active) {
+                        bookmarkedIds.delete(qId);
+                        showNotification("Bookmark removed", "info");
+                    } else {
+                        bookmarkedIds.add(qId);
+                        showNotification("Question bookmarked", "success");
+                    }
+                    updateBookmarkButtons();
+                }
+            } catch (err) {
+                showNotification("Failed to update bookmark", "error");
+            }
+        });
+    });
+
+    // Practice mode instant feedback
+    if (isPracticeMode) {
+        document.querySelectorAll(".check-practice-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const idx = Number(btn.getAttribute("data-index"));
+                showPracticeFeedback(idx);
+            });
+        });
+    }
+
+    renderPalette();
+    updatePaletteAndProgress();
+}
+
+function showPracticeFeedback(idx) {
+    const q = questions[idx];
+    const ans = userAnswers[idx] || {};
+    const box = document.getElementById(`practiceFeedback-${idx}`);
+    if (!q || !box) return;
+
+    const rawCorr = (q.correctAnswer || "").trim();
+    let corrText = rawCorr;
+    if (rawCorr.toUpperCase() === "A") corrText = q.optionA;
+    else if (rawCorr.toUpperCase() === "B") corrText = q.optionB;
+    else if (rawCorr.toUpperCase() === "C") corrText = q.optionC;
+    else if (rawCorr.toUpperCase() === "D") corrText = q.optionD;
+
+    const isCorrect = ans.selectedText
+        ? ans.selectedText.trim().toLowerCase() === String(corrText).trim().toLowerCase()
+        : false;
+
+    const statusHtml = !ans.selectedText
+        ? `<strong style="color:#FCD34D;">No option selected yet.</strong>`
+        : isCorrect
+        ? `<strong style="color:#86EFAC;">✓ Correct!</strong>`
+        : `<strong style="color:#FCA5A5;">× Incorrect.</strong>`;
+
+    box.style.display = "block";
+    box.innerHTML = `
+        <div style="padding:12px 14px;border-radius:10px;background:var(--primary-soft);border:1px solid rgba(37,99,235,0.3);font-size:0.86rem;">
+            <div>${statusHtml} Correct Answer: <strong style="color:#86EFAC;">${escapeHtml(corrText)}</strong></div>
+            ${q.explanation ? `<div style="margin-top:6px;color:var(--text-secondary);"><strong>Explanation:</strong> ${escapeHtml(q.explanation)}</div>` : ""}
+        </div>
+    `;
+}
+
+function renderPalette() {
+    const paletteGrid = document.getElementById("questionPaletteGrid");
+    if (!paletteGrid) return;
+    paletteGrid.innerHTML = "";
+
+    questions.forEach((_, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "palette-btn";
+        btn.id = `palette-btn-${idx}`;
+        btn.textContent = String(idx + 1);
+        btn.addEventListener("click", () => {
+            document.getElementById(`question-card-${idx}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        paletteGrid.appendChild(btn);
+    });
+}
+
+function updatePaletteAndProgress() {
+    let answeredCount = 0;
+    let markedCount = 0;
+
+    questions.forEach((_, idx) => {
+        const ans = userAnswers[idx];
+        const isAnswered = Boolean(ans && (ans.selectedOption || ans.selectedText));
+        const isMarked = Boolean(markedForReview[idx]);
+
+        if (isAnswered) answeredCount++;
+        if (isMarked) markedCount++;
+
+        const pBtn = document.getElementById(`palette-btn-${idx}`);
+        if (pBtn) {
+            pBtn.classList.remove("answered", "marked", "unanswered");
+            if (isMarked) pBtn.classList.add("marked");
+            else if (isAnswered) pBtn.classList.add("answered");
+            else pBtn.classList.add("unanswered");
+        }
+    });
+
+    const unansweredCount = questions.length - answeredCount;
+    const progressPct = questions.length > 0 ? Math.round((answeredCount / questions.length) * 100) : 0;
+
+    const bar = document.getElementById("progressBar");
+    if (bar) bar.style.width = `${progressPct}%`;
+
+    const status = document.getElementById("progressStatus");
+    if (status) status.innerText = `${answeredCount} of ${questions.length} Answered (${progressPct}%)`;
+
+    const cAns = document.getElementById("paletteAnsweredCount");
+    const cMark = document.getElementById("paletteMarkedCount");
+    const cUnans = document.getElementById("paletteUnansweredCount");
+    if (cAns) cAns.innerText = String(answeredCount);
+    if (cMark) cMark.innerText = String(markedCount);
+    if (cUnans) cUnans.innerText = String(unansweredCount);
+}
+
+function persistLiveState() {
+    localStorage.setItem("quizLiveAnswers", JSON.stringify(userAnswers));
+    localStorage.setItem("quizMarkedReview", JSON.stringify(markedForReview));
+}
+
+// ============================================================================
+// TIMER (SERVER-ALIGNED USING START TIME + DURATION)
+// ============================================================================
+function startTimer() {
+    const timerEl = document.getElementById("timer");
+    if (isPracticeMode || !durationMinutes || durationMinutes <= 0) {
+        if (timerEl) timerEl.innerText = "Untimed Practice";
         return;
     }
 
+    const totalMs = durationMinutes * 60 * 1000;
+    const startMs = new Date(quizStartTime).getTime();
 
-    document.getElementById(
-        "questionNumber"
-    ).innerText =
-        `Question ${currentQuestion + 1} of ${questions.length}`;
+    function tick() {
+        const elapsed = Date.now() - startMs;
+        const remainingSec = Math.max(0, Math.ceil((totalMs - elapsed) / 1000));
 
+        const mins = Math.floor(remainingSec / 60);
+        const secs = remainingSec % 60;
+        if (timerEl) {
+            timerEl.innerText = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+        }
 
-    document.getElementById(
-        "questionText"
-    ).innerText =
-        questions[currentQuestion].questionText;
-
-
-    document.getElementById(
-        "optionA"
-    ).innerText =
-        questions[currentQuestion].optionA;
-
-
-    document.getElementById(
-        "optionB"
-    ).innerText =
-        questions[currentQuestion].optionB;
-
-
-    document.getElementById(
-        "optionC"
-    ).innerText =
-        questions[currentQuestion].optionC;
-
-
-    document.getElementById(
-        "optionD"
-    ).innerText =
-        questions[currentQuestion].optionD;
-
-
-    // Clear radio buttons
-    document
-        .querySelectorAll(
-            'input[name="answer"]'
-        )
-        .forEach(
-            radio => {
-                radio.checked = false;
-            }
-        );
-
-
-    // Restore previous answer
-    if (
-        userAnswers[currentQuestion]
-    ) {
-
-        let previousAnswer =
-            document.querySelector(
-                `input[value="${userAnswers[currentQuestion]}"]`
-            );
-
-
-        if (previousAnswer) {
-
-            previousAnswer.checked =
-                true;
-
+        if (remainingSec <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            submitQuiz("time-up");
         }
     }
 
-
-    // Progress
-    let progress =
-        (
-            (currentQuestion + 1) /
-            questions.length
-        ) * 100;
-
-
-    document.getElementById(
-        "progressBar"
-    ).style.width =
-        progress + "%";
+    tick();
+    timerInterval = setInterval(tick, 1000);
 }
 
-
-// ==========================================
-// SAVE CURRENT ANSWER
-// ==========================================
-
-function saveCurrentAnswer() {
-
-    let selected =
-        document.querySelector(
-            'input[name="answer"]:checked'
-        );
-
-
-    if (selected) {
-
-        userAnswers[currentQuestion] =
-            selected.value;
-
-    }
-
-
-    localStorage.setItem(
-        "quizLiveAnswers",
-        JSON.stringify(userAnswers)
-    );
-}
-
-
-// ==========================================
-// CALCULATE SCORE
-// ==========================================
-
-function calculateScore() {
-
-    let score = 0;
-
-
-    for (
-        let i = 0;
-        i < questions.length;
-        i++
-    ) {
-
-        let selected =
-            userAnswers[i];
-
-
-        if (!selected) {
-            continue;
-        }
-
-
-        let selectedText = "";
-
-
-        if (selected === "A") {
-
-            selectedText =
-                questions[i].optionA;
-
-        }
-        else if (selected === "B") {
-
-            selectedText =
-                questions[i].optionB;
-
-        }
-        else if (selected === "C") {
-
-            selectedText =
-                questions[i].optionC;
-
-        }
-        else if (selected === "D") {
-
-            selectedText =
-                questions[i].optionD;
-        }
-
-
-        console.log(
-            "Question",
-            i + 1,
-            "| Selected:",
-            selected,
-            "| Selected Text:",
-            selectedText,
-            "| Correct:",
-            questions[i].correctAnswer
-        );
-
-
-        if (
-            selectedText
-                .trim()
-                .toLowerCase() ===
-            questions[i]
-                .correctAnswer
-                .trim()
-                .toLowerCase()
-        ) {
-
-            score++;
-
-        }
-    }
-
-
-    return score;
-}
-
-
-// ==========================================
-// SAVE RESULT LOCALLY
-// ==========================================
-
-function saveResultLocally(
-    score
-) {
-
-    localStorage.setItem(
-        "totalQuestions",
-        questions.length
-    );
-
-
-    localStorage.setItem(
-        "correctAnswers",
-        score
-    );
-
-
-    localStorage.setItem(
-        "attemptedQuestions",
-        userAnswers.filter(
-            answer => answer
-        ).length
-    );
-
-
-    localStorage.setItem(
-        "userAnswers",
-        JSON.stringify(userAnswers)
-    );
-
-
-    localStorage.setItem(
-        "quizQuestions",
-        JSON.stringify(questions)
-    );
-}
-
-
-// ==========================================
-// CREATE ATTEMPT DATA
-// ==========================================
-
-function createAttemptData(
-    score
-) {
+// ============================================================================
+// BUILD SERVER SUBMISSION PAYLOAD & SUBMIT
+// ============================================================================
+function buildSubmissionPayload() {
+    const startMs = new Date(quizStartTime).getTime();
+    const timeTakenSeconds = Math.max(0, Math.round((Date.now() - startMs) / 1000));
+    const catIdRaw = localStorage.getItem("categoryId");
 
     return {
-
-        userId:
-            parseInt(
-                localStorage.getItem(
-                    "userId"
-                )
-            ),
-
-        categoryId:
-            parseInt(
-                localStorage.getItem(
-                    "categoryId"
-                )
-            ),
-
-        score:
-            score,
-
-        totalQuestions:
-            questions.length,
-
-        startTime:
-            quizStartTime,
-
-        endTime:
-            new Date().toISOString()
+        categoryId: catIdRaw ? parseInt(catIdRaw, 10) : null,
+        mode: quizMode,
+        startTime: quizStartTime.substring(0, 19),
+        endTime: new Date().toISOString().substring(0, 19),
+        timeTakenSeconds,
+        isDailyChallenge,
+        answers: questions.map((q, idx) => ({
+            questionId: q.id,
+            selectedOption: userAnswers[idx]?.selectedOption || "",
+            selectedText: userAnswers[idx]?.selectedText || ""
+        }))
     };
 }
 
-
-// ==========================================
-// NORMAL DATABASE SAVE
-// ==========================================
-
-async function saveAttempt(
-    attemptData
-) {
-
-    try {
-
-        let authToken = localStorage.getItem("authToken");
-        let baseUrl = typeof API_BASE_URL !== "undefined" ? API_BASE_URL : "https://online-quiz-backend-iy84.onrender.com";
-        let headers = {
-            "Content-Type": "application/json"
-        };
-        if (authToken) {
-            headers["Authorization"] = "Bearer " + authToken;
-        }
-
-        let response = await fetch(
-            baseUrl + "/api/attempts/save",
-            {
-                method: "POST",
-                headers: headers,
-                body: JSON.stringify(attemptData)
-            }
-        );
-
-
-        if (response.ok) {
-
-            console.log(
-                "Attempt saved successfully."
-            );
-
-
-            localStorage.setItem(
-                "pendingAttemptStatus",
-                "sent"
-            );
-
-
-            localStorage.removeItem(
-                "pendingAttemptData"
-            );
-
-
-            return true;
-        }
-
-
-        console.log(
-            "Attempt save failed."
-        );
-
-        return false;
-
-    } catch (error) {
-
-        console.log(
-            "Database save error:",
-            error
-        );
-
-        return false;
-    }
-}
-
-
-// ==========================================
-// SUBMIT QUIZ
-// ==========================================
-
-async function submitQuiz(
-    reason
-) {
-
-    if (quizSubmitted) {
-        return;
-    }
-
-
+async function submitQuiz(reason) {
+    if (quizSubmitted) return;
     quizSubmitted = true;
 
-
-    // Stop timer
-    if (timer) {
-
-        clearInterval(timer);
-
-        timer = null;
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
     }
 
+    const confirmModal = document.getElementById("submitConfirmModal");
+    if (confirmModal) confirmModal.style.display = "none";
 
-    // Save current answer
-    saveCurrentAnswer();
-
-
-    // Calculate score
-    let score =
-        calculateScore();
-
-
-    // Save result for Result page
-    saveResultLocally(score);
-
-
-    // Create database attempt
-    let attemptData =
-        createAttemptData(score);
-
-
-    console.log(
-        "Quiz Submitted Because:",
-        reason
-    );
-
-
-    // Save pending copy first
-    localStorage.setItem(
-        "pendingAttemptData",
-        JSON.stringify(
-            attemptData
-        )
-    );
-
-
-    localStorage.setItem(
-        "pendingAttemptStatus",
-        "pending"
-    );
-
-
-    // Try database save
-    if (navigator.onLine) {
-
-        await saveAttempt(
-            attemptData
-        );
-
+    const submitBtn = document.getElementById("submitBtn");
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerText = "Evaluating on Server...";
     }
 
+    const payload = buildSubmissionPayload();
+    localStorage.setItem("pendingAttemptData", JSON.stringify(payload));
+    localStorage.setItem("pendingAttemptStatus", "pending");
 
-    // No longer a refresh-pending quiz
-    localStorage.removeItem(
-        "pendingRefreshSessionId"
-    );
+    const attemptedCount = payload.answers.filter(a => a.selectedOption || a.selectedText).length;
+    localStorage.setItem("totalQuestions", String(questions.length));
+    localStorage.setItem("attemptedQuestions", String(attemptedCount));
+    localStorage.setItem("lastTimeTakenSeconds", String(payload.timeTakenSeconds));
 
-
-    // Remove live quiz state
-    localStorage.removeItem(
-        "quizLiveAnswers"
-    );
-
-    localStorage.removeItem(
-        "quizStartTime"
-    );
-
-
-    // Open result
-    window.location.href =
-        "result.html";
-}
-
-
-// ==========================================
-// REFRESH / PAGE CLOSE AUTO SUBMIT
-// ==========================================
-
-let unloadHandled = false;
-
-
-function handlePageExit() {
-
-    if (
-        quizSubmitted ||
-        unloadHandled
-    ) {
-
-        return;
-    }
-
-
-    unloadHandled = true;
-
-
-    // Save current answer
-    saveCurrentAnswer();
-
-
-    // Calculate score
-    let score =
-        calculateScore();
-
-
-    // Save all result information
-    saveResultLocally(score);
-
-
-    // Create attempt
-    let attemptData =
-        createAttemptData(score);
-
-
-    // Keep attempt for possible retry
-    localStorage.setItem(
-        "pendingAttemptData",
-        JSON.stringify(
-            attemptData
-        )
-    );
-
-
-    localStorage.setItem(
-        "pendingAttemptStatus",
-        "pending"
-    );
-
-
-    // Mark this exact quiz session
-    // as refresh/page-exit submitted
-    localStorage.setItem(
-        "pendingRefreshSessionId",
-        quizSessionId
-    );
-
-
-    // Use secure fetch with keepalive: true and Authorization header
-    if (navigator.onLine) {
-        try {
-            let authToken = localStorage.getItem("authToken");
-            let baseUrl = typeof API_BASE_URL !== "undefined" ? API_BASE_URL : "https://online-quiz-backend-iy84.onrender.com";
-            let headers = {
-                "Content-Type": "application/json"
-            };
-            if (authToken) {
-                headers["Authorization"] = "Bearer " + authToken;
-            }
-
-            fetch(
-                baseUrl + "/api/attempts/save",
-                {
-                    method: "POST",
-                    headers: headers,
-                    body: JSON.stringify(attemptData),
-                    keepalive: true
-                }
-            ).then(res => {
-                if (res.ok) {
-                    localStorage.setItem("pendingAttemptStatus", "sent");
-                }
-            }).catch(e => {
-                console.log("Keepalive fetch error:", e);
+    try {
+        if (navigator.onLine) {
+            const endpoint = isDailyChallenge ? "/api/daily-challenge/submit" : "/api/attempts/submit";
+            const res = await apiFetch(endpoint, {
+                method: "POST",
+                body: JSON.stringify(payload)
             });
 
-            localStorage.setItem("pendingAttemptStatus", "sent");
-        } catch (error) {
-            console.log("Page exit auto-save error:", error);
-        }
-    }
-}
+            if (res.ok) {
+                const result = await res.json();
+                localStorage.setItem("pendingAttemptStatus", "sent");
+                localStorage.removeItem("pendingAttemptData");
 
-
-// Page refresh / close
-window.addEventListener(
-    "pagehide",
-    handlePageExit
-);
-
-
-window.addEventListener(
-    "beforeunload",
-    handlePageExit
-);
-
-
-// ==========================================
-// TAB CHANGE
-// ==========================================
-
-document.addEventListener(
-    "visibilitychange",
-    function () {
-
-        if (
-            document.hidden &&
-            !quizSubmitted
-        ) {
-
-            submitQuiz(
-                "tab-change"
-            );
-
-        }
-    }
-);
-
-
-// ==========================================
-// INTERNET DISCONNECT
-// ==========================================
-
-window.addEventListener(
-    "offline",
-    function () {
-
-        if (!quizSubmitted) {
-
-            submitQuiz(
-                "internet-disconnected"
-            );
-
-        }
-    }
-);
-
-
-// ==========================================
-// NEXT BUTTON
-// ==========================================
-
-document
-    .getElementById("nextBtn")
-    .addEventListener(
-        "click",
-        function () {
-
-            saveCurrentAnswer();
-
-
-            if (
-                currentQuestion <
-                questions.length - 1
-            ) {
-
-                currentQuestion++;
-
-                loadQuestion();
-            }
-        }
-    );
-
-
-// ==========================================
-// PREVIOUS BUTTON
-// ==========================================
-
-document
-    .getElementById("prevBtn")
-    .addEventListener(
-        "click",
-        function () {
-
-            saveCurrentAnswer();
-
-
-            if (
-                currentQuestion > 0
-            ) {
-
-                currentQuestion--;
-
-                loadQuestion();
-            }
-        }
-    );
-
-
-// ==========================================
-// SUBMIT BUTTON
-// ==========================================
-
-document
-    .getElementById("submitBtn")
-    .addEventListener(
-        "click",
-        function () {
-
-            submitQuiz(
-                "manual-submit"
-            );
-
-        }
-    );
-
-
-// ==========================================
-// TIMER
-// ==========================================
-
-function startTimer() {
-
-    let timeLeft =
-        15 * 60;
-
-
-    timer =
-        setInterval(
-            function () {
-
-                let minutes =
-                    Math.floor(
-                        timeLeft / 60
-                    );
-
-
-                let seconds =
-                    timeLeft % 60;
-
-
-                document.getElementById(
-                    "timer"
-                ).innerText =
-                    `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
-
-
-                timeLeft--;
-
-
-                if (
-                    timeLeft < 0
-                ) {
-
-                    clearInterval(timer);
-
-                    timer = null;
-
-
-                    submitQuiz(
-                        "time-up"
-                    );
+                if (isDailyChallenge) {
+                    const normalized = {
+                        categoryName: "Daily Challenge",
+                        mode: "DAILY_CHALLENGE",
+                        score: result.score ?? 0,
+                        totalQuestions: result.totalQuestions ?? questions.length,
+                        attemptedCount,
+                        correctCount: result.score ?? 0,
+                        wrongCount: Math.max(0, attemptedCount - (result.score ?? 0)),
+                        unansweredCount: Math.max(0, questions.length - attemptedCount),
+                        percentage: result.totalQuestions ? Math.round((result.score / result.totalQuestions) * 1000) / 10 : 0,
+                        timeTakenSeconds: payload.timeTakenSeconds,
+                        reviewItems: result.reviewItems || []
+                    };
+                    localStorage.setItem("lastSubmissionResult", JSON.stringify(normalized));
+                    localStorage.setItem("correctAnswers", String(normalized.score));
+                    localStorage.removeItem("lastAttemptId");
+                } else {
+                    localStorage.setItem("lastSubmissionResult", JSON.stringify(result));
+                    localStorage.setItem("correctAnswers", String(result.correctCount ?? result.score ?? 0));
+                    if (result.attemptId) localStorage.setItem("lastAttemptId", String(result.attemptId));
                 }
+            }
+        }
+    } catch (err) {
+        console.warn("Submission error (kept pending for sync):", err);
+    }
 
-            },
-            1000
-        );
+    [
+        "pendingRefreshSessionId",
+        "quizLiveAnswers",
+        "quizMarkedReview",
+        "quizOptionMap",
+        "quizStartTime"
+    ].forEach(k => localStorage.removeItem(k));
+
+    window.location.href = "result.html";
 }
 
+// ============================================================================
+// INTERRUPTED EXAM & TAB-SWITCH PROTECTION
+// ============================================================================
+let unloadHandled = false;
+function handlePageExit() {
+    if (quizSubmitted || unloadHandled || isPracticeMode) return;
+    unloadHandled = true;
 
-// ==========================================
-// INITIALIZE QUIZ
-// ==========================================
+    const payload = buildSubmissionPayload();
+    localStorage.setItem("pendingAttemptData", JSON.stringify(payload));
+    localStorage.setItem("pendingAttemptStatus", "pending");
+    localStorage.setItem("pendingRefreshSessionId", quizSessionId);
 
-function initializeQuiz() {
+    if (navigator.onLine) {
+        try {
+            const endpoint = isDailyChallenge ? "/api/daily-challenge/submit" : "/api/attempts/submit";
+            fetch(API_BASE_URL + endpoint, {
+                method: "POST",
+                headers: getAuthHeaders(),
+                body: JSON.stringify(payload),
+                keepalive: true
+            }).then(res => {
+                if (res.ok) {
+                    localStorage.setItem("pendingAttemptStatus", "sent");
+                    localStorage.removeItem("pendingAttemptData");
+                }
+            }).catch(() => {});
+        } catch (e) {}
+    }
+}
 
-    let loaded =
-        loadQuestions();
+window.addEventListener("pagehide", handlePageExit);
+window.addEventListener("beforeunload", handlePageExit);
 
+document.addEventListener("visibilitychange", function () {
+    if (isPracticeMode || quizSubmitted || !document.hidden) return;
+    tabSwitchCount++;
+    if (tabSwitchCount <= 2) {
+        showNotification(`Warning ${tabSwitchCount}/2: Switching tabs during a timed exam is monitored. One more switch will auto-submit.`, "warning");
+    } else {
+        submitQuiz("tab-change-limit");
+    }
+});
 
-    if (!loaded) {
+window.addEventListener("offline", function () {
+    if (!quizSubmitted) {
+        showNotification("Internet disconnected. Keep answering—your responses are saved locally and will sync when online.", "warning");
+    }
+});
+
+// ============================================================================
+// SUBMIT CONFIRMATION MODAL WIRING
+// ============================================================================
+document.getElementById("submitBtn")?.addEventListener("click", function () {
+    const answered = userAnswers.filter(a => a && (a.selectedOption || a.selectedText)).length;
+    const marked = markedForReview.filter(Boolean).length;
+    const unanswered = questions.length - answered;
+
+    document.getElementById("sumAnswered").innerText = String(answered);
+    document.getElementById("sumMarked").innerText = String(marked);
+    document.getElementById("sumUnanswered").innerText = String(unanswered);
+    document.getElementById("submitConfirmModal").style.display = "flex";
+});
+
+document.getElementById("confirmSubmitBtn")?.addEventListener("click", () => submitQuiz("manual-submit"));
+document.getElementById("cancelSubmitBtn")?.addEventListener("click", () => {
+    document.getElementById("submitConfirmModal").style.display = "none";
+});
+
+// ============================================================================
+// BOOT EXAM
+// ============================================================================
+(function init() {
+    if (!loadQuestions()) return;
+
+    const pendingSession = localStorage.getItem("pendingRefreshSessionId");
+    const navEntry = performance.getEntriesByType("navigation")[0];
+    if (pendingSession === quizSessionId && navEntry && navEntry.type === "reload" && !isPracticeMode) {
+        localStorage.removeItem("pendingRefreshSessionId");
+        window.location.href = "result.html";
         return;
     }
 
-
-    // ======================================
-    // CHECK REFRESH SUBMISSION
-    // ======================================
-
-    let pendingSession =
-        localStorage.getItem(
-            "pendingRefreshSessionId"
-        );
-
-
-    let navigationEntry =
-        performance.getEntriesByType(
-            "navigation"
-        )[0];
-
-
-    let navigationType =
-        navigationEntry
-            ? navigationEntry.type
-            : "navigate";
-
-
-    if (
-        pendingSession ===
-        quizSessionId &&
-        navigationType ===
-        "reload"
-    ) {
-
-        console.log(
-            "Refresh detected for same quiz session."
-        );
-
-
-        // Restore saved answers
-        let saved =
-            localStorage.getItem(
-                "quizLiveAnswers"
-            );
-
-
-        if (saved) {
-
-            try {
-
-                userAnswers =
-                    JSON.parse(saved);
-
-            } catch (error) {
-
-                userAnswers = [];
-
-            }
-        }
-
-
-        // Restore score/result
-        let savedScore =
-            parseInt(
-                localStorage.getItem(
-                    "correctAnswers"
-                )
-            );
-
-
-        if (
-            !Number.isNaN(
-                savedScore
-            )
-        ) {
-
-            saveResultLocally(
-                savedScore
-            );
-
-        }
-
-
-        // If Beacon could not save,
-        // retry database save now
-        let pendingData =
-            localStorage.getItem(
-                "pendingAttemptData"
-            );
-
-
-        let pendingStatus =
-            localStorage.getItem(
-                "pendingAttemptStatus"
-            );
-
-
-        if (
-            pendingData &&
-            pendingStatus !== "sent" &&
-            navigator.onLine
-        ) {
-
-            try {
-
-                let attemptData =
-                    JSON.parse(
-                        pendingData
-                    );
-
-
-                saveAttempt(
-                    attemptData
-                );
-
-            } catch (error) {
-
-                console.log(
-                    "Refresh retry error:",
-                    error
-                );
-            }
-        }
-
-
-        // Clear only the refresh marker
-        localStorage.removeItem(
-            "pendingRefreshSessionId"
-        );
-
-
-        // Open result
-        window.location.href =
-            "result.html";
-
-
-        return;
-    }
-
-
-    // ======================================
-    // NORMAL NEW QUIZ
-    // ======================================
-
-    loadQuestion();
-
+    renderExam();
+    loadBookmarks();
     startTimer();
-}
-
-
-// Start quiz
-initializeQuiz();
+})();

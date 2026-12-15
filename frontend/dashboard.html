@@ -6,447 +6,72 @@
     <title>Online Quiz Portal - Student Dashboard</title>
     <link rel="stylesheet" href="css/style.css">
     <style>
-        /* DASHBOARD MASTER LAYOUT */
-        .dashboard-layout {
-            display: grid;
-            grid-template-columns: 260px 1fr;
-            gap: 24px;
-            width: 100%;
-            max-width: 1440px;
-            margin: 0 auto;
-            position: relative;
-            z-index: 2;
-        }
-
-        /* SIDEBAR */
+        .dashboard-layout { display: grid; grid-template-columns: 260px 1fr; gap: 22px; width: 100%; max-width: 1440px; margin: 0 auto; position: relative; z-index: 2; }
         .dashboard-sidebar {
-            background: #FFFFFF;
-            border: 1px solid var(--border);
-            border-radius: var(--radius-xl);
-            padding: 1.75rem 1.25rem;
-            box-shadow: var(--shadow-card);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            height: calc(100vh - 4rem);
-            position: sticky;
-            top: 2rem;
+            background: var(--card-white); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 1.5rem 1.15rem;
+            box-shadow: var(--shadow-card); display: flex; flex-direction: column; justify-content: space-between;
+            height: calc(100vh - 3rem); position: sticky; top: 1.5rem;
         }
-
-        .sidebar-brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding-bottom: 1.5rem;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .sidebar-menu {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            margin-top: 1.5rem;
-            list-style: none;
-        }
-
+        .sidebar-brand { display: flex; align-items: center; gap: 12px; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); }
+        .sidebar-menu { display: flex; flex-direction: column; gap: 5px; margin-top: 1.25rem; list-style: none; }
         .sidebar-link {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 11px 16px;
-            border-radius: var(--radius-md);
-            color: var(--text-secondary);
-            font-size: 0.92rem;
-            font-weight: 600;
-            transition: all var(--transition-fast);
-            cursor: pointer;
-            text-decoration: none;
-            border: none;
-            background: transparent;
-            width: 100%;
-            text-align: left;
+            display: flex; align-items: center; gap: 11px; padding: 10px 14px; border-radius: var(--radius-md);
+            color: var(--text-secondary); font-size: 0.9rem; font-weight: 600; transition: all var(--transition-fast);
+            cursor: pointer; border: none; background: transparent; width: 100%; text-align: left;
         }
-
-        .sidebar-link svg {
-            width: 19px;
-            height: 19px;
-            stroke: currentColor;
-            stroke-width: 2;
-            fill: none;
-            flex-shrink: 0;
-        }
-
-        .sidebar-link:hover {
-            background: var(--bg-secondary);
-            color: var(--primary);
-        }
-
-        .sidebar-link.active {
-            background: var(--primary-soft);
-            color: var(--primary);
-            font-weight: 700;
-        }
-
-        .sidebar-link.active svg {
-            stroke: var(--primary);
-        }
-
-        .sidebar-footer {
-            padding-top: 1.5rem;
-            border-top: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        /* MAIN CONTENT AREA */
-        .dashboard-content {
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
-            min-width: 0;
-        }
-
-        /* HEADER */
+        .sidebar-link svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2; fill: none; flex-shrink: 0; }
+        .sidebar-link:hover { background: rgba(255,255,255,0.06); color: var(--text-main); }
+        .sidebar-link.active { background: var(--primary-soft); color: #93C5FD; font-weight: 700; }
+        .sidebar-footer { padding-top: 1.25rem; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+        .dashboard-content { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
         .dashboard-header-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #FFFFFF;
-            border: 1px solid var(--border);
-            border-radius: var(--radius-xl);
-            padding: 1.25rem 1.75rem;
-            box-shadow: var(--shadow-card);
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--card-white); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 1.25rem 1.65rem;
+            box-shadow: var(--shadow-card); gap: 16px; flex-wrap: wrap;
         }
-
-        .welcome-badge-group {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .welcome-badge-group h1 {
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: var(--text-main);
-            letter-spacing: -0.02em;
-        }
-
-        .welcome-badge-group p {
-            font-size: 0.88rem;
-            color: var(--text-secondary);
-        }
-
-        .header-user-badge {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 6px 14px 6px 6px;
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-full);
-        }
-
-        .user-avatar-circle {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
-            color: #FFFFFF;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: 0.9rem;
-        }
-
-        /* BENTO GRID */
-        .bento-container {
-            display: grid;
-            grid-template-columns: repeat(12, 1fr);
-            gap: 20px;
-        }
-
-        .bento-card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1rem;
-        }
-
-        .bento-card-title {
-            font-size: 1.05rem;
-            font-weight: 800;
-            color: var(--text-main);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        /* WIDGET 1: DAILY STREAK */
-        .streak-highlight {
-            font-size: 1.85rem;
-            font-weight: 800;
-            color: var(--text-main);
-            letter-spacing: -0.03em;
-            line-height: 1.1;
-            margin: 6px 0;
-        }
-
-        .streak-points-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.82rem;
-            font-weight: 800;
-            color: var(--mint-dark);
-            background: var(--mint-soft);
-            padding: 4px 10px;
-            border-radius: var(--radius-full);
-            margin-top: 4px;
-        }
-
-        /* WIDGET 2: GLOBAL STANDING */
-        .globe-standing-box {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            padding: 0.5rem 0;
-        }
-
-        .standing-rank-badge {
-            font-size: 1.35rem;
-            font-weight: 800;
-            color: var(--primary-dark);
-            letter-spacing: -0.02em;
-            margin-top: 8px;
-        }
-
-        .standing-subtext {
-            font-size: 0.82rem;
-            color: var(--text-secondary);
-            font-weight: 600;
-        }
-
-        /* WIDGET 3: TODAY'S TOPICS */
-        .category-grid-styled {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-            margin-top: 14px;
-        }
-
+        .welcome-badge-group h1 { font-size: 1.45rem; font-weight: 800; color: var(--text-main); }
+        .welcome-badge-group p { font-size: 0.88rem; color: var(--text-secondary); }
+        .header-user-badge { display: flex; align-items: center; gap: 12px; padding: 6px 14px 6px 6px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-full); }
+        .user-avatar-circle { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; }
+        .bento-container { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; }
+        .bento-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; gap: 10px; flex-wrap: wrap; }
+        .bento-card-title { font-size: 1.02rem; font-weight: 800; color: var(--text-main); }
+        .streak-highlight { font-size: 1.55rem; font-weight: 800; color: var(--text-main); margin: 4px 0; }
+        .streak-points-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700; color: #86EFAC; background: var(--mint-soft); border: 1px solid rgba(34,197,94,0.3); padding: 4px 10px; border-radius: var(--radius-full); margin-top: 4px; }
+        .standing-rank-badge { font-size: 1.3rem; font-weight: 800; color: #93C5FD; margin-top: 6px; }
+        .standing-subtext { font-size: 0.84rem; color: var(--text-secondary); font-weight: 600; margin-top: 6px; }
+        .category-grid-styled { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
         .topic-card {
-            background: #FBFDFB;
-            border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            padding: 14px 12px;
-            cursor: pointer;
-            transition: all var(--transition-fast);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            min-height: 98px;
-            user-select: none;
+            background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: var(--radius-md);
+            padding: 13px 12px; cursor: pointer; transition: border-color var(--transition-fast), background-color var(--transition-fast);
+            display: flex; flex-direction: column; justify-content: space-between; min-height: 86px; user-select: none;
         }
-
-        .topic-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--primary);
-            box-shadow: 0 6px 18px rgba(57, 120, 246, 0.12);
-            background: #FFFFFF;
-        }
-
-        .topic-card.active {
-            border-color: var(--primary);
-            background: linear-gradient(135deg, rgba(57, 120, 246, 0.08) 0%, rgba(107, 99, 232, 0.05) 100%);
-            box-shadow: 0 8px 22px rgba(57, 120, 246, 0.16);
-        }
-
-        .topic-icon {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            background: var(--primary-soft);
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.8rem;
-            font-weight: 800;
-            margin-bottom: 8px;
-            transition: all var(--transition-fast);
-        }
-
-        .topic-card.active .topic-icon {
-            background: var(--primary);
-            color: #FFFFFF;
-        }
-
-        .topic-title {
-            font-size: 0.88rem;
-            font-weight: 700;
-            color: var(--text-main);
-            line-height: 1.25;
-        }
-
-        /* QUIZ ACTION BAR */
-        .quiz-launcher-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: linear-gradient(135deg, rgba(57, 120, 246, 0.05) 0%, rgba(101, 214, 176, 0.05) 100%);
-            border: 1px solid rgba(57, 120, 246, 0.18);
-            border-radius: var(--radius-lg);
-            padding: 1.25rem 1.5rem;
-            margin-top: 1.5rem;
-            gap: 16px;
-        }
-
-        .quiz-meta-info {
-            display: flex;
-            gap: 20px;
-            align-items: center;
-        }
-
-        .quiz-meta-item {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .quiz-meta-item span {
-            font-size: 0.75rem;
-            color: var(--text-secondary);
-            font-weight: 700;
-            text-transform: uppercase;
-        }
-
-        .quiz-meta-item strong {
-            font-size: 1rem;
-            color: var(--text-main);
-            font-weight: 800;
-        }
-
-        /* WIDGET 4: QUIZ SCHEDULER */
-        .scheduler-card {
-            background: #151D28;
-            color: #FFFFFF;
-            border-color: #243042;
-        }
-
-        .scheduler-card .bento-card-title {
-            color: #FFFFFF;
-        }
-
-        /* WIDGET 5: RECENT PERFORMANCE */
-        .performance-summary-row {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-            margin-bottom: 14px;
-        }
-
-        .perf-stat-pill {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            padding: 12px;
-            text-align: left;
-        }
-
-        .perf-stat-pill span {
-            font-size: 0.75rem;
-            color: var(--text-secondary);
-            font-weight: 700;
-            display: block;
-            margin-bottom: 2px;
-        }
-
-        .perf-stat-pill strong {
-            font-size: 1.25rem;
-            color: var(--text-main);
-            font-weight: 800;
-        }
-
-        /* MODAL STYLES (for Profile / Settings / Leaderboard) */
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(32, 43, 60, 0.45);
-            backdrop-filter: blur(6px);
-            z-index: 9999;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .modal-card {
-            background: #FFFFFF;
-            border: 1px solid var(--border);
-            border-radius: var(--radius-xl);
-            padding: 2rem;
-            max-width: 480px;
-            width: 100%;
-            box-shadow: 0 20px 50px rgba(32, 43, 60, 0.2);
-            position: relative;
-            animation: modalFadeIn 0.3s ease;
-        }
-
-        @keyframes modalFadeIn {
-            from { opacity: 0; transform: scale(0.95); }
-            to { opacity: 1; transform: scale(1); }
-        }
-
-        /* MOBILE RESPONSIVENESS */
+        .topic-card:hover { border-color: rgba(255,255,255,0.24); background: rgba(255,255,255,0.06); }
+        .topic-card.active { border-color: var(--primary); background: var(--primary-soft); }
+        .topic-icon { width: 30px; height: 30px; border-radius: 8px; background: var(--primary-soft); color: #93C5FD; display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 800; margin-bottom: 8px; }
+        .topic-card.active .topic-icon { background: var(--primary); color: #FFFFFF; }
+        .topic-title { font-size: 0.88rem; font-weight: 700; color: var(--text-main); line-height: 1.25; }
+        .quiz-launcher-bar { display: flex; justify-content: space-between; align-items: center; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-top: 1.25rem; gap: 16px; flex-wrap: wrap; }
+        .quiz-meta-info { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+        .quiz-meta-item { display: flex; flex-direction: column; gap: 4px; }
+        .quiz-meta-item span { font-size: 0.72rem; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; }
+        .performance-summary-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+        .perf-stat-pill { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 11px; text-align: left; }
+        .perf-stat-pill span { font-size: 0.74rem; color: var(--text-secondary); font-weight: 700; display: block; margin-bottom: 2px; }
+        .perf-stat-pill strong { font-size: 1.2rem; color: var(--text-main); font-weight: 800; }
         @media (max-width: 1100px) {
-            .dashboard-layout {
-                grid-template-columns: 1fr;
-            }
-
-            .dashboard-sidebar {
-                height: auto;
-                position: static;
-                flex-direction: row;
-                flex-wrap: wrap;
-                align-items: center;
-                gap: 16px;
-            }
-
-            .sidebar-menu {
-                flex-direction: row;
-                flex-wrap: wrap;
-                margin-top: 0;
-            }
-
-            .sidebar-footer {
-                padding-top: 0;
-                border-top: none;
-                flex-direction: row;
-            }
-
-            .category-grid-styled {
-                grid-template-columns: repeat(3, 1fr);
-            }
+            .dashboard-layout { grid-template-columns: 1fr; }
+            .dashboard-sidebar { height: auto; position: static; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 14px; }
+            .sidebar-menu { flex-direction: row; flex-wrap: wrap; margin-top: 0; }
+            .sidebar-footer { padding-top: 0; border-top: none; flex-direction: row; }
+            .category-grid-styled { grid-template-columns: repeat(3, 1fr); }
         }
-
         @media (max-width: 768px) {
-            .category-grid-styled {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .quiz-launcher-bar {
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            .performance-summary-row {
-                grid-template-columns: 1fr;
-            }
+            .category-grid-styled { grid-template-columns: repeat(2, 1fr); }
+            .quiz-launcher-bar { flex-direction: column; align-items: stretch; }
+            .performance-summary-row { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -455,22 +80,16 @@
     <div class="dashboard-container" style="padding: 1.5rem;">
         <div class="dashboard-layout">
 
-            <!-- =========================================================
-                 MODERN LEFT SIDEBAR
-                 Preserves all navigation destinations
-                 ========================================================= -->
             <aside class="dashboard-sidebar">
                 <div>
-                    <!-- Brand -->
                     <div class="sidebar-brand">
                         <div class="brand-logo">OQ</div>
                         <div class="brand-text">
                             <h1>QuizPortal</h1>
-                            <p>Pro Assessment</p>
+                            <p>Exam Platform</p>
                         </div>
                     </div>
 
-                    <!-- Sidebar Navigation -->
                     <ul class="sidebar-menu">
                         <li>
                             <a href="dashboard.html" class="sidebar-link active">
@@ -483,6 +102,18 @@
                                 <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                                 <span>Quizzes</span>
                             </a>
+                        </li>
+                        <li>
+                            <a href="#placement-section" class="sidebar-link" onclick="document.getElementById('placement-section').scrollIntoView({behavior: 'smooth'})">
+                                <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                                <span>Placement Mocks</span>
+                            </a>
+                        </li>
+                        <li>
+                            <button type="button" class="sidebar-link" onclick="openBookmarksModal()">
+                                <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+                                <span>Bookmarks</span>
+                            </button>
                         </li>
                         <li>
                             <button type="button" class="sidebar-link" onclick="openLeaderboardModal()">
@@ -499,7 +130,7 @@
                         <li>
                             <button type="button" class="sidebar-link" onclick="openProfileModal()">
                                 <svg viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                                <span>Profile</span>
+                                <span>Profile &amp; Badges</span>
                             </button>
                         </li>
                         <li>
@@ -511,10 +142,8 @@
                     </ul>
                 </div>
 
-                <!-- Footer / Admin & Logout -->
                 <div class="sidebar-footer">
                     <button id="adminBtn" class="login-btn" onclick="window.location.href='admin.html'" style="display:none; padding:10px 14px; font-size:0.88rem;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
                         <span>Admin Panel</span>
                     </button>
                     <button id="logoutBtn" class="logout-btn" style="padding:10px 14px; font-size:0.88rem;">
@@ -523,17 +152,12 @@
                 </div>
             </aside>
 
-            <!-- =========================================================
-                 MAIN CONTENT AREA WITH BENTO GRID
-                 ========================================================= -->
             <main class="dashboard-content">
-
-                <!-- HEADER -->
                 <div class="dashboard-header-bar">
                     <div class="welcome-badge-group">
-                        <span class="badge-pill blue" style="width:fit-content;">Continuous Learning</span>
+                        <span class="badge-pill blue" style="width:fit-content;margin-bottom:6px;">Placement &amp; Exam Readiness</span>
                         <h1>Welcome Back, <span id="headerUserName">Student</span>!</h1>
-                        <p>Select a domain topic to test your knowledge with real-time feedback.</p>
+                        <p>Select a subject, complete today's daily challenge, or launch a timed campus placement mock.</p>
                     </div>
                     <div class="header-user-badge">
                         <div class="user-avatar-circle" id="userAvatar">S</div>
@@ -544,558 +168,257 @@
                     </div>
                 </div>
 
-                <!-- BENTO GRID (5 MASTER WIDGETS) -->
                 <div class="bento-container">
 
-                    <!-- =====================================================
-                         WIDGET 1: DAILY QUIZ STREAK (col-7)
-                         ===================================================== -->
-                    <div class="bento-card col-7 tilt-card">
+                    <!-- WIDGET 1: DAILY CHALLENGE & REAL 7-DAY STREAK -->
+                    <div class="bento-card col-7">
                         <div class="bento-card-header">
-                            <div class="bento-card-title">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#65D6B0" stroke-width="2.5"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-                                <span>Daily Quiz Streak</span>
-                            </div>
-                            <span class="badge-pill mint">Active Habit</span>
+                            <div class="bento-card-title">Daily Challenge &amp; Live Streak</div>
+                            <span class="badge-pill mint" id="maxStreakBadge">Best Streak: 0 days</span>
                         </div>
 
-                        <div>
-                            <div class="streak-highlight">
-                                <span data-counter="15">15</span> DAYS STREAK! <span style="color:var(--mint-dark); font-size:1.1rem; font-weight:700;">(+2)</span>
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                            <div>
+                                <div class="streak-highlight" id="streakValueText">0 DAYS STREAK</div>
+                                <div class="streak-points-badge">
+                                    <span id="dailyChallengeStatus">Loading today's challenge...</span>
+                                </div>
                             </div>
-                            <div class="streak-points-badge">
-                                <span>⚡ <span data-counter="980">980</span> POINTS ACCUMULATED</span>
-                            </div>
+                            <button id="startDailyChallengeBtn" type="button" class="primary-btn" style="width:auto;padding:10px 18px;font-size:0.85rem;">
+                                Start Daily Challenge
+                            </button>
                         </div>
 
-                        <!-- Vertical activity bar chart -->
-                        <div class="streak-bar-chart">
-                            <div class="streak-col">
-                                <div class="streak-bar-fill" style="height: 45%;"></div>
-                                <span class="streak-day-label">Mon</span>
-                            </div>
-                            <div class="streak-col">
-                                <div class="streak-bar-fill" style="height: 65%;"></div>
-                                <span class="streak-day-label">Tue</span>
-                            </div>
-                            <div class="streak-col">
-                                <div class="streak-bar-fill" style="height: 50%;"></div>
-                                <span class="streak-day-label">Wed</span>
-                            </div>
-                            <div class="streak-col">
-                                <div class="streak-bar-fill" style="height: 85%;"></div>
-                                <span class="streak-day-label">Thu</span>
-                            </div>
-                            <div class="streak-col">
-                                <div class="streak-bar-fill" style="height: 70%;"></div>
-                                <span class="streak-day-label">Fri</span>
-                            </div>
-                            <div class="streak-col">
-                                <div class="streak-bar-fill" style="height: 95%;"></div>
-                                <span class="streak-day-label">Sat</span>
-                            </div>
-                            <div class="streak-col">
-                                <div class="streak-bar-fill" style="height: 100%;"></div>
-                                <span class="streak-day-label" style="color:var(--primary); font-weight:800;">Sun</span>
-                            </div>
+                        <div class="streak-bar-chart" id="streakWeekChart">
+                            <div style="width:100%;text-align:center;color:var(--text-secondary);font-size:0.82rem;align-self:center;">Loading 7-day activity...</div>
                         </div>
                     </div>
 
-                    <!-- =====================================================
-                         WIDGET 2: GLOBAL STANDING (col-5)
-                         3D Interactive Digital Rotating Globe
-                         ===================================================== -->
-                    <div class="bento-card col-5 tilt-card">
+                    <!-- WIDGET 2: REAL GLOBAL STANDING -->
+                    <div class="bento-card col-5">
                         <div class="bento-card-header">
-                            <div class="bento-card-title">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3978F6" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-                                <span>Global Standing</span>
-                            </div>
-                            <span class="badge-pill blue">Worldwide</span>
+                            <div class="bento-card-title">Global Standing</div>
+                            <button type="button" class="secondary-btn" style="padding:5px 12px;font-size:0.78rem;" onclick="openLeaderboardModal()">View Top 50 →</button>
                         </div>
 
-                        <div class="globe-standing-box">
-                            <canvas id="globeCanvas" width="200" height="180"></canvas>
-                            <div class="standing-rank-badge">
-                                Rank: #1,200 <span style="color:var(--secondary); font-size:1rem; font-weight:700;">(Top 1%)</span>
-                            </div>
-                            <p class="standing-subtext">Competitive percentile across all registered student assessments</p>
+                        <div style="padding:0.5rem 0;">
+                            <div class="standing-rank-badge" id="myStandingRank">Loading rank...</div>
+                            <p class="standing-subtext" id="myStandingSubtext">Fetching verified leaderboard standings...</p>
                         </div>
                     </div>
 
-                    <!-- =====================================================
-                         WIDGET 3: TODAY'S TOPICS GRID (col-12)
-                         All 11 Categories with synced selection & Start Quiz
-                         ===================================================== -->
+                    <!-- WIDGET 3: SUBJECT CATEGORIES & EXAM LAUNCHER -->
                     <div id="quiz-section" class="bento-card col-12">
                         <div class="bento-card-header">
                             <div>
-                                <div class="bento-card-title">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B63E8" stroke-width="2.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-                                    <span>Today's Topics & Assessment Categories</span>
-                                </div>
-                                <p style="font-size:0.85rem; color:var(--text-secondary); margin-top:3px;">Select a subject below to initiate your 15-question evaluated test session.</p>
+                                <div class="bento-card-title">Assessment Subjects</div>
+                                <p style="font-size:0.85rem; color:var(--text-secondary); margin-top:3px;">Select a subject and choose Timed Examination or Untimed Practice Mode.</p>
                             </div>
-                            <span class="badge-pill purple">11 Categories Available</span>
+                            <span class="badge-pill purple" id="categoryCountBadge">Loading...</span>
                         </div>
 
-                        <!-- 11 CATEGORY CARDS (With data-category preserved for dashboard.js) -->
-                        <div class="category-grid-styled">
+                        <div id="categoryGrid" class="category-grid-styled"></div>
 
-                            <div class="topic-card category-card" data-category="1">
-                                <div class="topic-icon">01</div>
-                                <div class="topic-title">Java</div>
-                            </div>
-
-                            <div class="topic-card category-card" data-category="2">
-                                <div class="topic-icon">02</div>
-                                <div class="topic-title">DBMS</div>
-                            </div>
-
-                            <div class="topic-card category-card" data-category="3">
-                                <div class="topic-icon">03</div>
-                                <div class="topic-title">Operating System</div>
-                            </div>
-
-                            <div class="topic-card category-card" data-category="4">
-                                <div class="topic-icon">04</div>
-                                <div class="topic-title">Computer Networks</div>
-                            </div>
-
-                            <div class="topic-card category-card" data-category="5">
-                                <div class="topic-icon">05</div>
-                                <div class="topic-title">HTML</div>
-                            </div>
-
-                            <div class="topic-card category-card" data-category="6">
-                                <div class="topic-icon">06</div>
-                                <div class="topic-title">CSS</div>
-                            </div>
-
-                            <div class="topic-card category-card" data-category="7">
-                                <div class="topic-icon">07</div>
-                                <div class="topic-title">JavaScript</div>
-                            </div>
-
-                            <div class="topic-card category-card" data-category="8">
-                                <div class="topic-icon">08</div>
-                                <div class="topic-title">SQL</div>
-                            </div>
-
-                            <div class="topic-card category-card" data-category="9">
-                                <div class="topic-icon">09</div>
-                                <div class="topic-title">Aptitude</div>
-                            </div>
-
-                            <div class="topic-card category-card" data-category="10">
-                                <div class="topic-icon">10</div>
-                                <div class="topic-title">Logical Reasoning</div>
-                            </div>
-
-                            <div class="topic-card category-card" data-category="11">
-                                <div class="topic-icon">11</div>
-                                <div class="topic-title">Verbal Ability</div>
-                            </div>
-
+                        <div class="category-section" style="display:none;">
+                            <select id="category"><option value="">Choose Category</option></select>
                         </div>
 
-                        <!-- EXISTING CATEGORY SELECT (Hidden visually but kept for 100% JS compatibility) -->
-                        <div class="category-section" style="margin-top: 14px; display: none;">
-                            <label for="category">Selected Category</label>
-                            <select id="category">
-                                <option value="">Choose Category</option>
-                                <option value="1">Java</option>
-                                <option value="2">DBMS</option>
-                                <option value="3">Operating System</option>
-                                <option value="4">Computer Networks</option>
-                                <option value="5">HTML</option>
-                                <option value="6">CSS</option>
-                                <option value="7">JavaScript</option>
-                                <option value="8">SQL</option>
-                                <option value="9">Aptitude</option>
-                                <option value="10">Logical Reasoning</option>
-                                <option value="11">Verbal Ability</option>
-                            </select>
-                        </div>
-
-                        <!-- LAUNCHER BAR -->
                         <div class="quiz-launcher-bar">
                             <div class="quiz-meta-info">
                                 <div class="quiz-meta-item">
                                     <span>Selected Subject</span>
-                                    <strong id="selectedCategoryDisplay" style="color:var(--primary);">None (Please pick one)</strong>
+                                    <strong id="selectedCategoryDisplay" style="color:#93C5FD;">None (Please pick one)</strong>
                                 </div>
                                 <div class="quiz-meta-item">
-                                    <span>Question Count</span>
-                                    <strong>15 Questions</strong>
+                                    <span>Mode</span>
+                                    <select id="quizModeSelect" style="padding:6px 10px;font-size:0.85rem;width:auto;">
+                                        <option value="STANDARD">Timed Examination</option>
+                                        <option value="PRACTICE">Untimed Practice</option>
+                                    </select>
                                 </div>
                                 <div class="quiz-meta-item">
-                                    <span>Duration</span>
-                                    <strong>15 Minutes</strong>
+                                    <span>Questions</span>
+                                    <select id="questionCountSelect" style="padding:6px 10px;font-size:0.85rem;width:auto;">
+                                        <option value="10">10 Questions</option>
+                                        <option value="15" selected>15 Questions</option>
+                                        <option value="20">20 Questions</option>
+                                    </select>
                                 </div>
                             </div>
 
-                            <button id="startQuizBtn" class="login-btn" style="width:auto; padding:12px 28px;">
-                                <span>Start Assessment</span>
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                            <button id="startQuizBtn" class="login-btn" style="width:auto; padding:12px 24px;">
+                                <span>Continue to Instructions →</span>
                             </button>
                         </div>
                     </div>
 
-                    <!-- =====================================================
-                         WIDGET 4: QUIZ SCHEDULER (col-5)
-                         Minimalist Contrasting Dark Calendar Surface
-                         ===================================================== -->
-                    <div class="bento-card col-5 scheduler-card tilt-card">
+                    <!-- WIDGET 4: CAMPUS PLACEMENT MOCKS -->
+                    <div id="placement-section" class="bento-card col-6">
                         <div class="bento-card-header">
-                            <div class="bento-card-title">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#75C9F5" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                                <span>Quiz Scheduler</span>
-                            </div>
-                            <span class="badge-pill blue" style="background:rgba(57, 120, 246, 0.25); color:#75C9F5;">Calendar</span>
+                            <div class="bento-card-title">Campus Placement Mock Tests</div>
+                            <span class="badge-pill blue">Recruitment Prep</span>
                         </div>
-
-                        <div class="dark-calendar-surface">
-                            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.9rem; font-weight:700;">
-                                <span id="currentMonthYear">November 2026</span>
-                                <span style="font-size:0.75rem; color:#75C9F5;">UTC+05:30</span>
-                            </div>
-
-                            <div class="calendar-days-grid">
-                                <div class="calendar-day-header">Su</div>
-                                <div class="calendar-day-header">Mo</div>
-                                <div class="calendar-day-header">Tu</div>
-                                <div class="calendar-day-header">We</div>
-                                <div class="calendar-day-header">Th</div>
-                                <div class="calendar-day-header">Fr</div>
-                                <div class="calendar-day-header">Sa</div>
-
-                                <div class="calendar-day-cell">1</div>
-                                <div class="calendar-day-cell">2</div>
-                                <div class="calendar-day-cell">3</div>
-                                <div class="calendar-day-cell">4</div>
-                                <div class="calendar-day-cell">5</div>
-                                <div class="calendar-day-cell">6</div>
-                                <div class="calendar-day-cell">7</div>
-                                <div class="calendar-day-cell">8</div>
-                                <div class="calendar-day-cell">9</div>
-                                <div class="calendar-day-cell active">10</div>
-                                <div class="calendar-day-cell">11</div>
-                                <div class="calendar-day-cell">12</div>
-                                <div class="calendar-day-cell">13</div>
-                                <div class="calendar-day-cell">14</div>
-                            </div>
-
-                            <div class="calendar-event-pill">
-                                <div>
-                                    <strong style="display:block; color:#FFFFFF;">Framer Motion Advanced</strong>
-                                    <span style="font-size:0.75rem; color:#8C98A9;">Today 4:00 PM • Slot Confirmed</span>
-                                </div>
-                                <span style="font-size:1.1rem;">🔔</span>
-                            </div>
+                        <div id="placementMocksList">
+                            <p style="color:var(--text-secondary);font-size:0.85rem;">Loading mock test tracks...</p>
                         </div>
                     </div>
 
-                    <!-- =====================================================
-                         WIDGET 5: RECENT QUIZ PERFORMANCE (col-7)
-                         ===================================================== -->
-                    <div class="bento-card col-7 tilt-card">
+                    <!-- WIDGET 5: RECENT QUIZ PERFORMANCE -->
+                    <div class="bento-card col-6">
                         <div class="bento-card-header">
-                            <div class="bento-card-title">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3978F6" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-                                <span>Recent Quiz Performance</span>
-                            </div>
+                            <div class="bento-card-title">Recent Quiz Performance</div>
                             <button onclick="window.location.href='history.html'" class="secondary-btn" style="padding:4px 12px; font-size:0.78rem;">Full History →</button>
                         </div>
 
-                        <!-- Statistics summary -->
                         <div class="performance-summary-row">
-                            <div class="perf-stat-pill">
-                                <span>Total Completed</span>
-                                <strong id="perfTotalAttempts">0</strong>
-                            </div>
-                            <div class="perf-stat-pill">
-                                <span>Avg. Accuracy</span>
-                                <strong id="perfAvgAccuracy" style="color:var(--mint-dark);">--%</strong>
-                            </div>
-                            <div class="perf-stat-pill">
-                                <span>Top Score</span>
-                                <strong id="perfTopScore" style="color:var(--primary);">--</strong>
-                            </div>
+                            <div class="perf-stat-pill"><span>Total Completed</span><strong id="perfTotalAttempts">0</strong></div>
+                            <div class="perf-stat-pill"><span>Avg. Accuracy</span><strong id="perfAvgAccuracy" style="color:#86EFAC;">--%</strong></div>
+                            <div class="perf-stat-pill"><span>Top Score</span><strong id="perfTopScore" style="color:#93C5FD;">--</strong></div>
                         </div>
 
-                        <!-- Recent Attempts List -->
                         <div id="recentAttemptsContainer" style="font-size:0.88rem;">
-                            <div style="text-align:center; padding:1.5rem 0; color:var(--text-secondary);">
-                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:8px; opacity:0.6;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
+                            <div style="text-align:center; padding:1.25rem 0; color:var(--text-secondary);">
                                 <p>No completed attempts recorded yet. Pick a subject above to start!</p>
                             </div>
                         </div>
                     </div>
 
-                </div>
+                    <!-- WIDGET 6: AI PERFORMANCE ANALYTICS -->
+                    <div class="bento-card col-12">
+                        <div class="bento-card-header">
+                            <div class="bento-card-title">AI Performance Insights &amp; Placement Readiness</div>
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <span class="badge-pill blue" id="aiEngineBadge">Smart Analytics</span>
+                                <span class="badge-pill mint" id="aiReadinessScore">0/100</span>
+                            </div>
+                        </div>
 
+                        <p id="aiSummaryText" style="font-size:0.92rem;color:var(--text-main);margin-bottom:1rem;">Analyzing your assessment performance...</p>
+
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:1rem;">
+                            <div style="padding:12px 14px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:12px;">
+                                <strong style="font-size:0.8rem;text-transform:uppercase;color:#86EFAC;display:block;margin-bottom:6px;">Strengths</strong>
+                                <ul id="aiStrengthsList" style="padding-left:18px;font-size:0.84rem;color:var(--text-main);"></ul>
+                            </div>
+                            <div style="padding:12px 14px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:12px;">
+                                <strong style="font-size:0.8rem;text-transform:uppercase;color:#FCD34D;display:block;margin-bottom:6px;">Needs Focus</strong>
+                                <ul id="aiWeaknessesList" style="padding-left:18px;font-size:0.84rem;color:var(--text-main);"></ul>
+                            </div>
+                            <div style="padding:12px 14px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:12px;">
+                                <strong style="font-size:0.8rem;text-transform:uppercase;color:#93C5FD;display:block;margin-bottom:6px;">Study Plan Recommendations</strong>
+                                <ul id="aiRecommendationsList" style="padding-left:18px;font-size:0.84rem;color:var(--text-main);"></ul>
+                            </div>
+                        </div>
+
+                        <div id="aiCategoryBreakdown" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;"></div>
+                    </div>
+
+                </div>
             </main>
         </div>
     </div>
 
-    <!-- =========================================================
-         MODALS (LEADERBOARD, PROFILE, SETTINGS)
-         Clean UI overlays with zero backend alterations
-         ========================================================= -->
-    <div id="profileModal" class="modal-overlay" onclick="closeModalOnBackdrop(event, 'profileModal')">
-        <div class="modal-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
-                <h3 style="font-size:1.25rem; font-weight:800;">Student Profile</h3>
-                <button onclick="document.getElementById('profileModal').style.display='none'" style="border:none; background:none; font-size:1.5rem; cursor:pointer;">&times;</button>
+    <!-- MODALS -->
+    <div id="instructionsModal" class="modal-overlay" onclick="closeModalOnBackdrop(event, 'instructionsModal')">
+        <div class="modal-card" style="max-width:540px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                <h3 id="instrTitle" style="font-size:1.2rem;font-weight:800;">Assessment Instructions</h3>
+                <button type="button" onclick="document.getElementById('instructionsModal').style.display='none'" style="border:none;background:none;color:var(--text-secondary);font-size:1.5rem;cursor:pointer;">&times;</button>
             </div>
-            <div style="display:flex; align-items:center; gap:16px; margin-bottom:1.5rem;">
-                <div class="user-avatar-circle" style="width:54px; height:54px; font-size:1.3rem;" id="modalAvatar">S</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1rem;">
+                <div class="perf-stat-pill"><span>Mode</span><strong id="instrMode" style="font-size:0.84rem;">Timed</strong></div>
+                <div class="perf-stat-pill"><span>Questions</span><strong id="instrCount" style="font-size:0.9rem;">15</strong></div>
+                <div class="perf-stat-pill"><span>Duration</span><strong id="instrDuration" style="font-size:0.9rem;">15 Mins</strong></div>
+            </div>
+            <ul id="instrRulesList" style="padding-left:18px;font-size:0.86rem;color:var(--text-secondary);line-height:1.65;margin-bottom:1.25rem;"></ul>
+            <div style="display:flex;gap:10px;justify-content:flex-end;">
+                <button type="button" class="secondary-btn" onclick="document.getElementById('instructionsModal').style.display='none'">Cancel</button>
+                <button type="button" id="confirmLaunchBtn" class="primary-btn" style="width:auto;padding:10px 22px;">Begin Assessment</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="bookmarksModal" class="modal-overlay" onclick="closeModalOnBackdrop(event, 'bookmarksModal')">
+        <div class="modal-card" style="max-width:560px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                <h3 style="font-size:1.2rem;font-weight:800;">Bookmarked Questions</h3>
+                <button type="button" onclick="document.getElementById('bookmarksModal').style.display='none'" style="border:none;background:none;color:var(--text-secondary);font-size:1.5rem;cursor:pointer;">&times;</button>
+            </div>
+            <div id="bookmarksListContainer" style="max-height:360px;overflow-y:auto;margin-bottom:1rem;"></div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;">
+                <button type="button" class="secondary-btn" onclick="document.getElementById('bookmarksModal').style.display='none'">Close</button>
+                <button type="button" id="practiceBookmarksBtn" class="primary-btn" style="width:auto;padding:10px 18px;">Practice All Bookmarks</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="profileModal" class="modal-overlay" onclick="closeModalOnBackdrop(event, 'profileModal')">
+        <div class="modal-card" style="max-width:560px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+                <h3 style="font-size:1.2rem; font-weight:800;">Student Profile &amp; Achievements</h3>
+                <button type="button" onclick="document.getElementById('profileModal').style.display='none'" style="border:none; background:none; color:var(--text-secondary); font-size:1.5rem; cursor:pointer;">&times;</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:16px; margin-bottom:1rem;">
+                <div class="user-avatar-circle" style="width:52px; height:52px; font-size:1.25rem;" id="modalAvatar">S</div>
                 <div>
                     <h4 id="modalName" style="font-size:1.1rem; font-weight:800;">Student User</h4>
-                    <span id="modalRole" class="badge-pill blue" style="margin-top:4px;">USER</span>
+                    <span id="modalRole" class="badge-pill blue" style="margin-top:4px;">STUDENT</span>
                 </div>
             </div>
-            <div style="background:var(--bg-secondary); border:1px solid var(--border); border-radius:var(--radius-md); padding:1rem; font-size:0.88rem; display:flex; flex-direction:column; gap:8px;">
+            <div style="background:var(--bg-secondary); border:1px solid var(--border); border-radius:var(--radius-md); padding:1rem; font-size:0.86rem; display:flex; flex-direction:column; gap:6px; margin-bottom:1rem;">
                 <div><strong>User ID:</strong> <span id="modalUserId">--</span></div>
-                <div><strong>Session:</strong> Active & Authenticated</div>
-                <div><strong>Account Status:</strong> Verified Learner</div>
+                <div><strong>Email:</strong> <span id="modalEmail">Loading...</span></div>
+                <div><strong>Joined:</strong> <span id="modalJoined">--</span></div>
+                <div><strong>Account Status:</strong> <span id="modalStatus">Active</span></div>
             </div>
-            <button onclick="document.getElementById('profileModal').style.display='none'" class="primary-btn" style="margin-top:1.5rem;">Close Profile</button>
+            <h4 style="font-size:0.95rem;font-weight:800;margin-bottom:8px;">Achievement Badges</h4>
+            <div id="profileBadgesGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:1rem;"></div>
+            <button type="button" onclick="document.getElementById('profileModal').style.display='none'" class="primary-btn">Close Profile</button>
         </div>
     </div>
 
     <div id="leaderboardModal" class="modal-overlay" onclick="closeModalOnBackdrop(event, 'leaderboardModal')">
-        <div class="modal-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
-                <h3 style="font-size:1.25rem; font-weight:800;">Global Leaderboard</h3>
-                <button onclick="document.getElementById('leaderboardModal').style.display='none'" style="border:none; background:none; font-size:1.5rem; cursor:pointer;">&times;</button>
+        <div class="modal-card" style="max-width:560px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                <h3 style="font-size:1.2rem; font-weight:800;">Global Leaderboard</h3>
+                <button type="button" onclick="document.getElementById('leaderboardModal').style.display='none'" style="border:none; background:none; color:var(--text-secondary); font-size:1.5rem; cursor:pointer;">&times;</button>
             </div>
-            <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:1.25rem;">Rankings calculated based on quiz score, completion speed, and streak consistency.</p>
-            <div style="display:flex; flex-direction:column; gap:8px; font-size:0.88rem;">
-                <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:#FFFBEB; border:1px solid #FDE68A; border-radius:10px;">
-                    <div><strong>🥇 1. Maya Lin</strong> <span style="font-size:0.75rem; color:#B45309;">(15/15)</span></div>
-                    <strong style="color:#B45309;">1,450 pts</strong>
-                </div>
-                <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:#F1F5F9; border:1px solid #E2E8F0; border-radius:10px;">
-                    <div><strong>🥈 2. David K.</strong> <span style="font-size:0.75rem; color:#475569;">(15/15)</span></div>
-                    <strong style="color:#475569;">1,380 pts</strong>
-                </div>
-                <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:#FEF3C7; border:1px solid #FCD34D; border-radius:10px;">
-                    <div><strong>🥉 3. Sophia R.</strong> <span style="font-size:0.75rem; color:#92400E;">(14/15)</span></div>
-                    <strong style="color:#92400E;">1,290 pts</strong>
-                </div>
-            </div>
-            <button onclick="document.getElementById('leaderboardModal').style.display='none'" class="primary-btn" style="margin-top:1.5rem;">Done</button>
+            <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:1rem;">Live rankings verified from server-graded assessments.</p>
+            <div id="leaderboardList" style="display:flex; flex-direction:column; gap:8px; font-size:0.88rem; max-height:380px; overflow-y:auto;"></div>
+            <button type="button" onclick="document.getElementById('leaderboardModal').style.display='none'" class="primary-btn" style="margin-top:1.25rem;">Done</button>
         </div>
     </div>
 
     <div id="settingsModal" class="modal-overlay" onclick="closeModalOnBackdrop(event, 'settingsModal')">
-        <div class="modal-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
-                <h3 style="font-size:1.25rem; font-weight:800;">Portal Settings</h3>
-                <button onclick="document.getElementById('settingsModal').style.display='none'" style="border:none; background:none; font-size:1.5rem; cursor:pointer;">&times;</button>
+        <div class="modal-card" style="max-width:480px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+                <h3 style="font-size:1.2rem; font-weight:800;">Portal Settings</h3>
+                <button type="button" onclick="document.getElementById('settingsModal').style.display='none'" style="border:none; background:none; color:var(--text-secondary); font-size:1.5rem; cursor:pointer;">&times;</button>
             </div>
-            <div style="display:flex; flex-direction:column; gap:14px; font-size:0.9rem;">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <span>Theme</span>
-                    <strong style="color:var(--primary);">Cream Tech Light (Active)</strong>
-                </div>
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <span>Timer Sound Alerts</span>
-                    <span class="badge-pill mint">Enabled</span>
-                </div>
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <span>Network Resilience</span>
-                    <span class="badge-pill blue">Auto-Sync On</span>
-                </div>
+
+            <div style="display:flex; flex-direction:column; gap:12px; font-size:0.9rem; margin-bottom:1.25rem; padding-bottom:1.25rem; border-bottom:1px solid var(--border);">
+                <label style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;">
+                    <span>Timer Warning Alerts</span>
+                    <input type="checkbox" id="prefTimerSound" checked style="width:18px;height:18px;">
+                </label>
+                <label style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;">
+                    <span>Auto-Sync Offline Submissions</span>
+                    <input type="checkbox" id="prefAutoSync" checked style="width:18px;height:18px;">
+                </label>
             </div>
-            <button onclick="document.getElementById('settingsModal').style.display='none'" class="primary-btn" style="margin-top:1.5rem;">Save Preferences</button>
+
+            <h4 style="font-size:0.95rem;font-weight:800;margin-bottom:10px;">Change Account Password</h4>
+            <form id="changePasswordForm" style="display:flex;flex-direction:column;gap:10px;">
+                <input type="password" id="currPasswordInput" placeholder="Current password" required>
+                <input type="password" id="newPasswordInput" placeholder="New password (min 8 chars, letter & number)" required>
+                <input type="password" id="confirmNewPasswordInput" placeholder="Confirm new password" required>
+                <button type="submit" class="primary-btn">Update Password</button>
+            </form>
         </div>
     </div>
 
-    <!-- TECH EFFECTS ENGINE (Particles, 3D Tilt, Rotating Tech Globe) -->
     <script src="js/tech-effects.js"></script>
-
-    <!-- EXISTING DASHBOARD JAVASCRIPT -->
     <script src="js/api-config.js"></script>
     <script src="js/dashboard.js"></script>
-
-    <!-- DASHBOARD UI LOGIC -->
-    <script>
-        // Init 3D Globe for Widget 2
-        if (window.OQEffects && window.OQEffects.initTechGlobe) {
-            window.OQEffects.initTechGlobe('globeCanvas');
-        }
-
-        // Category names lookup
-        const categoryNames = {
-            "1": "Java",
-            "2": "DBMS",
-            "3": "Operating System",
-            "4": "Computer Networks",
-            "5": "HTML",
-            "6": "CSS",
-            "7": "JavaScript",
-            "8": "SQL",
-            "9": "Aptitude",
-            "10": "Logical Reasoning",
-            "11": "Verbal Ability"
-        };
-
-        const categorySelect = document.getElementById("category");
-        const categoryCards = document.querySelectorAll(".category-card");
-        const selectedDisplay = document.getElementById("selectedCategoryDisplay");
-
-        function updateCategoryUI(catId) {
-            categorySelect.value = catId;
-            categoryCards.forEach(c => {
-                if (c.getAttribute("data-category") === catId) {
-                    c.classList.add("active");
-                } else {
-                    c.classList.remove("active");
-                }
-            });
-            if (selectedDisplay) {
-                selectedDisplay.innerText = categoryNames[catId] ? categoryNames[catId] : "None Selected";
-            }
-        }
-
-        categoryCards.forEach(card => {
-            card.addEventListener("click", function() {
-                const catId = this.getAttribute("data-category");
-                updateCategoryUI(catId);
-            });
-        });
-
-        if (categorySelect) {
-            categorySelect.addEventListener("change", function() {
-                updateCategoryUI(this.value);
-            });
-        }
-
-        // Dynamic Calendar Month & Today Highlight
-        try {
-            const calNow = new Date();
-            const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-            const calMonthYear = document.getElementById("currentMonthYear");
-            if (calMonthYear) {
-                calMonthYear.innerText = monthNames[calNow.getMonth()] + " " + calNow.getFullYear();
-            }
-            const todayDate = calNow.getDate();
-            document.querySelectorAll(".calendar-day-cell").forEach(cell => {
-                if (parseInt(cell.innerText, 10) === todayDate) {
-                    cell.classList.add("active");
-                } else {
-                    cell.classList.remove("active");
-                }
-            });
-        } catch (e) {
-            console.log("Calendar init info:", e);
-        }
-
-        // Display user info
-        const storedUserName = localStorage.getItem("userName");
-        const storedUserId = localStorage.getItem("userId");
-        const storedRole = localStorage.getItem("userRole");
-
-        if (storedUserName) {
-            document.getElementById("dashboardUser").innerText = storedUserName;
-            document.getElementById("headerUserName").innerText = storedUserName;
-            const initial = storedUserName.trim().charAt(0).toUpperCase();
-            document.getElementById("userAvatar").innerText = initial;
-            const modalAv = document.getElementById("modalAvatar");
-            if (modalAv) modalAv.innerText = initial;
-            const modalNm = document.getElementById("modalName");
-            if (modalNm) modalNm.innerText = storedUserName;
-        }
-
-        if (storedUserId) {
-            const mId = document.getElementById("modalUserId");
-            if (mId) mId.innerText = storedUserId;
-        }
-
-        if (storedRole) {
-            const mRole = document.getElementById("modalRole");
-            if (mRole) mRole.innerText = storedRole.toUpperCase();
-            if (storedRole.toLowerCase() === "admin") {
-                const adminBtn = document.getElementById("adminBtn");
-                if (adminBtn) adminBtn.style.display = "inline-flex";
-            }
-        }
-
-        // Fetch recent performance attempts to populate Widget 5
-        async function loadRecentPerformance() {
-            if (!storedUserId) return;
-            const token = localStorage.getItem("authToken");
-            const baseUrl = typeof API_BASE_URL !== "undefined" ? API_BASE_URL : "https://online-quiz-backend-iy84.onrender.com";
-
-            try {
-                const response = await fetch(baseUrl + "/api/attempts/user/" + storedUserId, {
-                    headers: token ? { "Authorization": "Bearer " + token } : {}
-                });
-
-                if (response.ok) {
-                    const attempts = await response.json();
-                    if (Array.isArray(attempts) && attempts.length > 0) {
-                        document.getElementById("perfTotalAttempts").innerText = attempts.length;
-                        
-                        let totalScore = 0;
-                        let maxScore = 0;
-                        attempts.forEach(a => {
-                            const sc = a.score || 0;
-                            totalScore += sc;
-                            if (sc > maxScore) maxScore = sc;
-                        });
-
-                        const avg = Math.round((totalScore / (attempts.length * 15)) * 100);
-                        document.getElementById("perfAvgAccuracy").innerText = (!isNaN(avg) ? avg : 0) + "%";
-                        document.getElementById("perfTopScore").innerText = maxScore + " / 15";
-
-                        // Render recent 3 attempts
-                        const container = document.getElementById("recentAttemptsContainer");
-                        let html = '<div style="display:flex; flex-direction:column; gap:8px;">';
-                        attempts.slice(-3).reverse().forEach(att => {
-                            const dateStr = att.startTime ? att.startTime.replace("T", " ").substring(0, 16) : "Recent";
-                            html += `
-                                <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:var(--bg-secondary); border:1px solid var(--border); border-radius:10px;">
-                                    <div>
-                                        <strong style="color:var(--text-main);">Attempt #${att.id}</strong>
-                                        <span style="font-size:0.75rem; color:var(--text-secondary); display:block;">${dateStr}</span>
-                                    </div>
-                                    <div style="text-align:right;">
-                                        <span class="badge-pill blue" style="font-size:0.75rem;">Score: ${att.score} / ${att.totalQuestions || 15}</span>
-                                    </div>
-                                </div>
-                            `;
-                        });
-                        html += '</div>';
-                        container.innerHTML = html;
-                    }
-                }
-            } catch (err) {
-                console.log("Performance widget load info:", err);
-            }
-        }
-
-        loadRecentPerformance();
-
-        // Modal handlers
-        window.openProfileModal = function() {
-            document.getElementById("profileModal").style.display = "flex";
-        };
-        window.openLeaderboardModal = function() {
-            document.getElementById("leaderboardModal").style.display = "flex";
-        };
-        window.openSettingsModal = function() {
-            document.getElementById("settingsModal").style.display = "flex";
-        };
-        window.closeModalOnBackdrop = function(e, modalId) {
-            if (e.target.id === modalId) {
-                document.getElementById(modalId).style.display = "none";
-            }
-        };
-    </script>
-
 </body>
 </html>
