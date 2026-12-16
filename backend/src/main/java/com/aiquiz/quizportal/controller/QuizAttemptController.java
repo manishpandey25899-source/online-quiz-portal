@@ -16,13 +16,15 @@ import com.aiquiz.quizportal.repository.QuizAttemptRepository;
 import com.aiquiz.quizportal.repository.UserRepository;
 import com.aiquiz.quizportal.service.AchievementService;
 import com.aiquiz.quizportal.service.GradingHelper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Duration;
@@ -33,6 +35,8 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/attempts")
 public class QuizAttemptController {
+
+    private static final Logger logger = LoggerFactory.getLogger(QuizAttemptController.class);
 
     @Autowired
     private QuizAttemptRepository quizAttemptRepository;
@@ -52,12 +56,14 @@ public class QuizAttemptController {
     @Autowired
     private AchievementService achievementService;
 
+    @Autowired(required = false)
+    private TransactionTemplate transactionTemplate;
+
     // ==========================================
     // SERVER-SIDE GRADED QUIZ SUBMISSION
     // ==========================================
 
     @PostMapping({"/submit", "/save"})
-    @Transactional
     public ResponseEntity<?> submitAttempt(
             @RequestBody QuizSubmissionRequest request,
             @AuthenticationPrincipal UserPrincipal principal
@@ -143,7 +149,7 @@ public class QuizAttemptController {
             QuizAttemptAnswer ansEntity = new QuizAttemptAnswer();
             ansEntity.setQuestionId(q.getId());
             ansEntity.setQuestionOrder(order++);
-            ansEntity.setSelectedOption(selOpt.isEmpty() ? null : selOpt);
+            ansEntity.setSelectedOption(selOpt.isEmpty() ? null : truncate(selOpt, 10));
             ansEntity.setSelectedText(truncate(selText, 500));
             ansEntity.setCorrectAnswer(truncate(resolved.getCorrectAnswerText().isEmpty() ? resolved.getCorrectOption() : resolved.getCorrectAnswerText(), 500));
             ansEntity.setIsCorrect(isCorrect);
@@ -177,19 +183,38 @@ public class QuizAttemptController {
         attempt.setTotalQuestions(totalQuestions);
         attempt.setStartTime(startTime);
         attempt.setEndTime(endTime);
-        attempt.setMode(request.getMode() != null && !request.getMode().isBlank() ? request.getMode().trim().toUpperCase() : "STANDARD");
+        String normalizedMode = request.getMode() != null && !request.getMode().isBlank()
+                ? truncate(request.getMode().trim().toUpperCase(), 30)
+                : "STANDARD";
+        attempt.setMode(normalizedMode);
         attempt.setTimeTakenSeconds(timeTakenSeconds);
 
-        QuizAttempt savedAttempt = quizAttemptRepository.save(attempt);
-
-        for (QuizAttemptAnswer ans : answerEntities) {
-            ans.setAttemptId(savedAttempt.getId());
+        QuizAttempt savedAttempt;
+        if (transactionTemplate != null) {
+            savedAttempt = transactionTemplate.execute(status -> {
+                QuizAttempt saved = quizAttemptRepository.save(attempt);
+                for (QuizAttemptAnswer ans : answerEntities) {
+                    ans.setAttemptId(saved.getId());
+                }
+                quizAttemptAnswerRepository.saveAll(answerEntities);
+                return saved;
+            });
+        } else {
+            savedAttempt = quizAttemptRepository.save(attempt);
+            for (QuizAttemptAnswer ans : answerEntities) {
+                ans.setAttemptId(savedAttempt.getId());
+            }
+            quizAttemptAnswerRepository.saveAll(answerEntities);
         }
-        quizAttemptAnswerRepository.saveAll(answerEntities);
+
+        if (savedAttempt == null) {
+            throw new IllegalStateException("Quiz attempt could not be persisted.");
+        }
 
         try {
             achievementService.evaluateAndUnlock(principal.getId());
-        } catch (Exception ignored) {
+        } catch (Exception ex) {
+            logger.warn("Non-fatal achievement evaluation error for user {}: {}", principal.getId(), ex.getMessage());
         }
 
         String categoryName = resolveCategoryName(savedAttempt.getCategoryId(), savedAttempt.getMode());

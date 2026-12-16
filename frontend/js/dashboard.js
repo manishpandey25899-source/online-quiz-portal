@@ -68,36 +68,66 @@ function initIdentity() {
 // ============================================================================
 // SYNC PENDING OFFLINE ATTEMPT (SERVER-SIDE GRADED)
 // ============================================================================
+let isSyncingPendingAttempt = false;
+let pendingSyncRetryTimer = null;
+
 async function syncPendingAttempt() {
-    if (localStorage.getItem("prefAutoSync") === "false") return;
+    if (isSyncingPendingAttempt || localStorage.getItem("prefAutoSync") === "false") return;
     const pendingAttempt = localStorage.getItem("pendingAttemptData");
     const pendingStatus = localStorage.getItem("pendingAttemptStatus");
+    const lastSentAt = Number(localStorage.getItem("pendingAttemptLastSentAt") || "0");
 
-    if (!pendingAttempt || pendingStatus === "sent" || !navigator.onLine) {
+    if (!pendingAttempt || pendingStatus === "sent" || !navigator.onLine || !localStorage.getItem("authToken")) {
         return;
     }
 
+    if (pendingStatus === "inflight" && lastSentAt > 0 && (Date.now() - lastSentAt) < 8000) {
+        if (!pendingSyncRetryTimer) {
+            pendingSyncRetryTimer = setTimeout(() => {
+                pendingSyncRetryTimer = null;
+                syncPendingAttempt();
+            }, 4000);
+        }
+        return;
+    }
+
+    isSyncingPendingAttempt = true;
     try {
         const attemptData = JSON.parse(pendingAttempt);
         if (!attemptData || !Array.isArray(attemptData.answers) || attemptData.answers.length === 0) {
             localStorage.removeItem("pendingAttemptData");
+            localStorage.removeItem("pendingAttemptLastSentAt");
             return;
         }
 
         const endpoint = attemptData.isDailyChallenge ? "/api/daily-challenge/submit" : "/api/attempts/submit";
         const response = await apiFetch(endpoint, {
             method: "POST",
-            body: JSON.stringify(attemptData)
+            body: JSON.stringify(attemptData),
+            skipAuthRedirect: true
         });
 
         if (response.ok) {
             localStorage.setItem("pendingAttemptStatus", "sent");
             localStorage.removeItem("pendingAttemptData");
+            localStorage.removeItem("pendingAttemptLastSentAt");
             showNotification("Offline quiz submission synced with server.", "success");
             loadRecentPerformance();
+        } else if (response.status === 400) {
+            localStorage.setItem("pendingAttemptStatus", "sent");
+            localStorage.removeItem("pendingAttemptData");
+            localStorage.removeItem("pendingAttemptLastSentAt");
+        } else if (response.status === 401) {
+            localStorage.setItem("pendingAttemptStatus", "pending");
+            console.warn("Pending attempt sync deferred: authentication verification required.");
+        } else {
+            localStorage.setItem("pendingAttemptStatus", "pending");
         }
     } catch (error) {
+        localStorage.setItem("pendingAttemptStatus", "pending");
         console.warn("Pending attempt sync deferred:", error);
+    } finally {
+        isSyncingPendingAttempt = false;
     }
 }
 
@@ -684,6 +714,7 @@ async function launchConfirmedQuiz() {
             "pendingRefreshSessionId",
             "pendingAttemptData",
             "pendingAttemptStatus",
+            "pendingAttemptLastSentAt",
             "quizLiveAnswers",
             "quizMarkedReview",
             "quizOptionMap",

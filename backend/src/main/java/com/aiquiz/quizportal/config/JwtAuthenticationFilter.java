@@ -7,6 +7,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataAccessException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
@@ -33,41 +34,53 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             FilterChain filterChain
     ) throws ServletException, IOException {
 
-        try {
-            String jwt = extractJwtFromRequest(request);
+        String jwt = extractJwtFromRequest(request);
 
-            if (StringUtils.hasText(jwt) && jwtUtil.validateToken(jwt)) {
-                Integer userId = jwtUtil.getUserIdFromToken(jwt);
+        if (StringUtils.hasText(jwt) && jwtUtil.validateToken(jwt)) {
+            Integer userId = null;
+            try {
+                userId = jwtUtil.getUserIdFromToken(jwt);
+            } catch (Exception ex) {
+                logger.debug("Could not extract userId from JWT", ex);
+            }
 
-                if (userId != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            if (userId != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                Optional<User> userOptional;
+                try {
                     // Check current user status and role directly in the live database
                     // This guarantees that revoked roles or disabled accounts take effect immediately!
-                    Optional<User> userOptional = userRepository.findById(userId);
+                    userOptional = userRepository.findById(userId);
+                } catch (DataAccessException ex) {
+                    logger.warn("Database error while verifying authenticated user during request", ex);
+                    response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+                    response.setContentType("application/json");
+                    response.getWriter().write("{\"error\":\"Service Unavailable\",\"message\":\"Temporary database connectivity issue. Please retry.\"}");
+                    return;
+                } catch (Exception ex) {
+                    logger.debug("Could not set user authentication in security context", ex);
+                    userOptional = Optional.empty();
+                }
 
-                    if (userOptional.isPresent()) {
-                        User user = userOptional.get();
-                        UserPrincipal principal = new UserPrincipal(user);
+                if (userOptional.isPresent()) {
+                    User user = userOptional.get();
+                    UserPrincipal principal = new UserPrincipal(user);
 
-                        if (principal.isEnabled()) {
-                            UsernamePasswordAuthenticationToken authentication =
-                                    new UsernamePasswordAuthenticationToken(
-                                            principal,
-                                            null,
-                                            principal.getAuthorities()
-                                    );
+                    if (principal.isEnabled()) {
+                        UsernamePasswordAuthenticationToken authentication =
+                                new UsernamePasswordAuthenticationToken(
+                                        principal,
+                                        null,
+                                        principal.getAuthorities()
+                                );
 
-                            authentication.setDetails(
-                                    new WebAuthenticationDetailsSource().buildDetails(request)
-                            );
+                        authentication.setDetails(
+                                new WebAuthenticationDetailsSource().buildDetails(request)
+                        );
 
-                            SecurityContextHolder.getContext().setAuthentication(authentication);
-                        }
+                        SecurityContextHolder.getContext().setAuthentication(authentication);
                     }
                 }
             }
-        } catch (Exception ex) {
-            // In case of parsing or authentication failure, security context remains empty
-            logger.debug("Could not set user authentication in security context", ex);
         }
 
         filterChain.doFilter(request, response);

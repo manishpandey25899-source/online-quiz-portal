@@ -88,6 +88,8 @@ function showNotification(message, type = "error") {
     }, 4000);
 }
 
+let authRedirectScheduled = false;
+
 async function apiFetch(path, options = {}) {
     const url = path.startsWith("http") ? path : (API_BASE_URL + path);
     const headers = getAuthHeaders(options.headers || {});
@@ -97,10 +99,13 @@ async function apiFetch(path, options = {}) {
         const skipRedirect = options.skipAuthRedirect === true;
         if (!skipRedirect) {
             localStorage.removeItem("authToken");
-            showNotification("Session expired. Please log in again.", "warning");
-            setTimeout(() => {
-                window.location.href = "login.html";
-            }, 900);
+            if (!authRedirectScheduled) {
+                authRedirectScheduled = true;
+                showNotification("Session expired. Please log in again.", "warning");
+                setTimeout(() => {
+                    window.location.href = "login.html";
+                }, 900);
+            }
         }
     }
     return response;

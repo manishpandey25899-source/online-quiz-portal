@@ -1,5 +1,6 @@
 package com.aiquiz.quizportal;
 
+import com.aiquiz.quizportal.config.GlobalExceptionHandler;
 import com.aiquiz.quizportal.config.JwtAuthenticationFilter;
 import com.aiquiz.quizportal.config.JwtUtil;
 import com.aiquiz.quizportal.config.SecurityConfig;
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.QueryTimeoutException;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -34,6 +36,7 @@ import java.util.Optional;
 import static org.hamcrest.Matchers.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -43,7 +46,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         QuizAttemptController.class,
         AdminController.class
 })
-@Import({SecurityConfig.class, JwtAuthenticationFilter.class, JwtUtil.class})
+@Import({SecurityConfig.class, JwtAuthenticationFilter.class, JwtUtil.class, GlobalExceptionHandler.class})
 class SecurityAndApiTests {
 
     @Autowired
@@ -204,5 +207,67 @@ class SecurityAndApiTests {
                 .andExpect(jsonPath("$.wrongCount").value(1))
                 .andExpect(jsonPath("$.reviewItems[0].correctOption").value("A"))
                 .andExpect(jsonPath("$.reviewItems[0].explanation").value("Java uses the 'class' keyword."));
+    }
+
+    @Test
+    void quizSubmissionDoesNotReturn401WhenAchievementOrDatabaseErrorOccurs() throws Exception {
+        when(questionRepository.findAllById(anyList())).thenReturn(List.of(sampleQuestion));
+        when(categoryRepository.findById(1)).thenReturn(Optional.of(sampleQuestion.getCategory()));
+        when(quizAttemptRepository.save(any(QuizAttempt.class))).thenAnswer(inv -> {
+            QuizAttempt a = inv.getArgument(0);
+            a.setId(501);
+            return a;
+        });
+
+        String submitBody = new ObjectMapper().writeValueAsString(Map.of(
+                "categoryId", 1,
+                "mode", "STANDARD",
+                "timeTakenSeconds", 30,
+                "answers", List.of(Map.of(
+                        "questionId", 101,
+                        "selectedOption", "A",
+                        "selectedText", "class"
+                ))
+        ));
+
+        // 1. Non-fatal achievement failure must not fail quiz submission
+        doThrow(new RuntimeException("Badge table unavailable"))
+                .when(achievementService).evaluateAndUnlock(10);
+
+        mockMvc.perform(post("/api/attempts/submit")
+                        .header("Authorization", "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(submitBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.attemptId").value(501))
+                .andExpect(jsonPath("$.score").value(1));
+
+        // 2. Database failure during answer persistence must return 503, never 401
+        when(quizAttemptAnswerRepository.saveAll(anyList()))
+                .thenThrow(new QueryTimeoutException("Connection timed out"));
+
+        mockMvc.perform(post("/api/attempts/submit")
+                        .header("Authorization", "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(submitBody))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.error").value("Service Unavailable"));
+
+        // 3. Transient database failure during JWT user lookup must return 503, never 401
+        when(userRepository.findById(10)).thenThrow(new QueryTimeoutException("DB idle socket closed"));
+
+        mockMvc.perform(post("/api/attempts/submit")
+                        .header("Authorization", "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(submitBody))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.error").value("Service Unavailable"));
+
+        // 4. Malformed/invalid JWT still returns 401 Unauthorized
+        mockMvc.perform(post("/api/attempts/submit")
+                        .header("Authorization", "Bearer invalid.jwt.token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(submitBody))
+                .andExpect(status().isUnauthorized());
     }
 }

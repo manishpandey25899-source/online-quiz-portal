@@ -13,7 +13,9 @@ let tabSwitchCount = 0;
 let bookmarkedIds = new Set();
 
 const quizSessionId = localStorage.getItem("quizSessionId");
-if (!quizSessionId) {
+if (!localStorage.getItem("authToken")) {
+    window.location.href = "login.html";
+} else if (!quizSessionId) {
     window.location.href = "dashboard.html";
 }
 
@@ -471,43 +473,84 @@ async function submitQuiz(reason) {
 
     try {
         if (navigator.onLine) {
+            if (!localStorage.getItem("authToken")) {
+                showNotification("Session expired. Please log in again.", "warning");
+                setTimeout(() => { window.location.href = "login.html"; }, 900);
+                return;
+            }
+
             const endpoint = isDailyChallenge ? "/api/daily-challenge/submit" : "/api/attempts/submit";
             const res = await apiFetch(endpoint, {
                 method: "POST",
                 body: JSON.stringify(payload)
             });
 
-            if (res.ok) {
-                const result = await res.json();
+            if (res.status === 401) {
+                // Keep pending attempt saved locally; do not overwrite login redirect with result.html
+                return;
+            }
+
+            if (res.status === 400) {
+                const errData = await res.json().catch(() => ({}));
                 localStorage.setItem("pendingAttemptStatus", "sent");
                 localStorage.removeItem("pendingAttemptData");
-
-                if (isDailyChallenge) {
-                    const normalized = {
-                        categoryName: "Daily Challenge",
-                        mode: "DAILY_CHALLENGE",
-                        score: result.score ?? 0,
-                        totalQuestions: result.totalQuestions ?? questions.length,
-                        attemptedCount,
-                        correctCount: result.score ?? 0,
-                        wrongCount: Math.max(0, attemptedCount - (result.score ?? 0)),
-                        unansweredCount: Math.max(0, questions.length - attemptedCount),
-                        percentage: result.totalQuestions ? Math.round((result.score / result.totalQuestions) * 1000) / 10 : 0,
-                        timeTakenSeconds: payload.timeTakenSeconds,
-                        reviewItems: result.reviewItems || []
-                    };
-                    localStorage.setItem("lastSubmissionResult", JSON.stringify(normalized));
-                    localStorage.setItem("correctAnswers", String(normalized.score));
-                    localStorage.removeItem("lastAttemptId");
-                } else {
-                    localStorage.setItem("lastSubmissionResult", JSON.stringify(result));
-                    localStorage.setItem("correctAnswers", String(result.correctCount ?? result.score ?? 0));
-                    if (result.attemptId) localStorage.setItem("lastAttemptId", String(result.attemptId));
+                localStorage.removeItem("pendingAttemptLastSentAt");
+                showNotification(errData.message || "Submission could not be accepted.", "error");
+                quizSubmitted = false;
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = "Submit Examination";
                 }
+                return;
+            }
+
+            if (!res.ok) {
+                showNotification("Server temporarily unavailable. Your answers are saved locally — click Retry Submission or sync from Dashboard.", "warning");
+                quizSubmitted = false;
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = "Retry Submission";
+                }
+                return;
+            }
+
+            const result = await res.json();
+            localStorage.setItem("pendingAttemptStatus", "sent");
+            localStorage.removeItem("pendingAttemptData");
+            localStorage.removeItem("pendingAttemptLastSentAt");
+
+            if (isDailyChallenge) {
+                const normalized = {
+                    categoryName: "Daily Challenge",
+                    mode: "DAILY_CHALLENGE",
+                    score: result.score ?? 0,
+                    totalQuestions: result.totalQuestions ?? questions.length,
+                    attemptedCount,
+                    correctCount: result.score ?? 0,
+                    wrongCount: Math.max(0, attemptedCount - (result.score ?? 0)),
+                    unansweredCount: Math.max(0, questions.length - attemptedCount),
+                    percentage: result.totalQuestions ? Math.round((result.score / result.totalQuestions) * 1000) / 10 : 0,
+                    timeTakenSeconds: payload.timeTakenSeconds,
+                    reviewItems: result.reviewItems || []
+                };
+                localStorage.setItem("lastSubmissionResult", JSON.stringify(normalized));
+                localStorage.setItem("correctAnswers", String(normalized.score));
+                localStorage.removeItem("lastAttemptId");
+            } else {
+                localStorage.setItem("lastSubmissionResult", JSON.stringify(result));
+                localStorage.setItem("correctAnswers", String(result.correctCount ?? result.score ?? 0));
+                if (result.attemptId) localStorage.setItem("lastAttemptId", String(result.attemptId));
             }
         }
     } catch (err) {
         console.warn("Submission error (kept pending for sync):", err);
+        showNotification("Network issue while submitting. Your answers are saved locally — click Retry Submission or sync from Dashboard.", "warning");
+        quizSubmitted = false;
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerText = "Retry Submission";
+        }
+        return;
     }
 
     [
@@ -526,15 +569,17 @@ async function submitQuiz(reason) {
 // ============================================================================
 let unloadHandled = false;
 function handlePageExit() {
-    if (quizSubmitted || unloadHandled || isPracticeMode) return;
+    if (quizSubmitted || unloadHandled || isPracticeMode || !Array.isArray(questions) || questions.length === 0) return;
+    if (!localStorage.getItem("authToken")) return;
     unloadHandled = true;
 
     const payload = buildSubmissionPayload();
     localStorage.setItem("pendingAttemptData", JSON.stringify(payload));
-    localStorage.setItem("pendingAttemptStatus", "pending");
     localStorage.setItem("pendingRefreshSessionId", quizSessionId);
 
     if (navigator.onLine) {
+        localStorage.setItem("pendingAttemptStatus", "inflight");
+        localStorage.setItem("pendingAttemptLastSentAt", String(Date.now()));
         try {
             const endpoint = isDailyChallenge ? "/api/daily-challenge/submit" : "/api/attempts/submit";
             fetch(API_BASE_URL + endpoint, {
@@ -543,12 +588,21 @@ function handlePageExit() {
                 body: JSON.stringify(payload),
                 keepalive: true
             }).then(res => {
-                if (res.ok) {
+                if (res.ok || res.status === 400) {
                     localStorage.setItem("pendingAttemptStatus", "sent");
                     localStorage.removeItem("pendingAttemptData");
+                    localStorage.removeItem("pendingAttemptLastSentAt");
+                } else {
+                    localStorage.setItem("pendingAttemptStatus", "pending");
                 }
-            }).catch(() => {});
-        } catch (e) {}
+            }).catch(() => {
+                localStorage.setItem("pendingAttemptStatus", "pending");
+            });
+        } catch (e) {
+            localStorage.setItem("pendingAttemptStatus", "pending");
+        }
+    } else {
+        localStorage.setItem("pendingAttemptStatus", "pending");
     }
 }
 
@@ -594,6 +648,7 @@ document.getElementById("cancelSubmitBtn")?.addEventListener("click", () => {
 // BOOT EXAM
 // ============================================================================
 (function init() {
+    if (!localStorage.getItem("authToken") || !quizSessionId) return;
     if (!loadQuestions()) return;
 
     const pendingSession = localStorage.getItem("pendingRefreshSessionId");

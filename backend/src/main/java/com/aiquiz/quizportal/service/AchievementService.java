@@ -9,6 +9,7 @@ import com.aiquiz.quizportal.repository.UserAchievementRepository;
 import com.aiquiz.quizportal.repository.UserStreakRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -85,7 +86,7 @@ public class AchievementService {
         return result;
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void evaluateAndUnlock(Integer userId) {
         List<QuizAttempt> attempts = quizAttemptRepository.findByUserId(userId);
         int quizCount = (attempts != null) ? attempts.size() : 0;
