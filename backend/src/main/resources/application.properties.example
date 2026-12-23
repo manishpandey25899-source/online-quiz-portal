@@ -1,0 +1,47 @@
+# Copy this file to application.properties (gitignored) and fill in your Neon credentials,
+# or supply the referenced environment variables in production (e.g. Render/Docker).
+
+# ============================================================================
+# Neon PostgreSQL Datasource
+# ============================================================================
+# Use the POOLED connection string (hostname with "-pooler") for app runtime.
+# Keep sslmode=require and prepareThreshold=0 for PgBouncer transaction pooling.
+# Use the DIRECT (non-pooler) URL only for running migrations or pg_dump/pg_restore.
+spring.datasource.url=${SPRING_DATASOURCE_URL:jdbc:postgresql://ep-your-endpoint-pooler.your-region.aws.neon.tech/neondb?sslmode=require&prepareThreshold=0}
+spring.datasource.username=${SPRING_DATASOURCE_USERNAME:your_neon_role}
+spring.datasource.password=${SPRING_DATASOURCE_PASSWORD:your_neon_password}
+spring.datasource.driver-class-name=org.postgresql.Driver
+
+# HikariCP pool tuned for Neon scale-to-zero
+spring.datasource.hikari.maximum-pool-size=5
+spring.datasource.hikari.minimum-idle=0
+spring.datasource.hikari.connection-timeout=30000
+
+# ============================================================================
+# JPA / Hibernate
+# ============================================================================
+# Hibernate 6 auto-detects PostgreSQLDialect from the JDBC connection.
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=false
+
+# ============================================================================
+# JWT Security
+# ============================================================================
+jwt.secret=${JWT_SECRET:replace-with-a-strong-secret-key-at-least-64-characters-long}
+jwt.expiration=${JWT_EXPIRATION:86400000}
+
+# ============================================================================
+# Gemini AI Analysis (optional)
+# ============================================================================
+gemini.api.key=${GEMINI_API_KEY:}
+gemini.model=${GEMINI_MODEL:gemini-1.5-flash}
+
+# ============================================================================
+# Mail / SMTP (optional, for Forgot Password OTP)
+# ============================================================================
+spring.mail.host=${MAIL_HOST:smtp-relay.brevo.com}
+spring.mail.port=${MAIL_PORT:587}
+spring.mail.username=${MAIL_USERNAME:}
+spring.mail.password=${MAIL_PASSWORD:}
+app.mail.from=${MAIL_FROM:}
+app.mail.from-name=${MAIL_FROM_NAME:AI Quiz Portal}
