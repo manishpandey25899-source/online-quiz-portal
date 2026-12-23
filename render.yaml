@@ -2,9 +2,8 @@ services:
   - type: web
     name: online-quiz-backend
     runtime: docker
-    rootDir: backend
     dockerfilePath: ./Dockerfile
-    healthCheckPath: /
+    healthCheckPath: /health
     autoDeploy: true
     envVars:
       - key: SPRING_DATASOURCE_URL

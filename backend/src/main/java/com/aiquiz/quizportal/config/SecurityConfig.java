@@ -51,8 +51,10 @@ public class SecurityConfig {
                 })
             )
             .authorizeHttpRequests(auth -> auth
+                // Public frontend static assets
+                .requestMatchers("/", "/index.html", "/*.html", "/css/**", "/js/**", "/images/**", "/favicon.ico").permitAll()
                 // Public endpoints
-                .requestMatchers("/", "/test", "/api/auth/**").permitAll()
+                .requestMatchers("/health", "/test", "/api/auth/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/categories/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/questions/category/**").permitAll()
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()

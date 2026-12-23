@@ -1,0 +1,12 @@
+.git/
+.gitignore
+backend/target/
+backend/.mvn/
+backend/mvnw
+backend/mvnw.cmd
+backend/src/main/resources/application.properties
+backend/src/main/resources/static/
+*.log
+*.iml
+.idea/
+.vscode/

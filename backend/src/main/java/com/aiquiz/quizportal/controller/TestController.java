@@ -6,8 +6,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class TestController {
 
-    @GetMapping("/")
-    public String home() {
+    @GetMapping("/health")
+    public String health() {
         return "AI Quiz Portal Backend Running Successfully";
     }
 
