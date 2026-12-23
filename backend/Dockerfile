@@ -13,6 +13,13 @@ WORKDIR /app
 
 COPY --from=build /app/target/*.jar app.jar
 
+# Safe non-secret defaults for Neon PostgreSQL (secrets injected via Render env vars)
+ENV SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.postgresql.Driver \
+    SPRING_JPA_HIBERNATE_DDL_AUTO=update \
+    SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=5 \
+    SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE=0 \
+    SPRING_DATASOURCE_HIKARI_CONNECTION_TIMEOUT=30000
+
 EXPOSE 10000
 
-ENTRYPOINT ["sh", "-c", "java -Dserver.address=0.0.0.0 -Dserver.port=${PORT:-10000} -jar app.jar"]
+ENTRYPOINT ["sh", "-c", "java -XX:MaxRAMPercentage=75.0 -Dserver.address=0.0.0.0 -Dserver.port=${PORT:-10000} -jar app.jar"]
