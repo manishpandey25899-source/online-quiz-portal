@@ -19,7 +19,6 @@ backend/src/main/resources/application.properties
 
 # Database files and local data
 database/*
-!database/migrations/
 
 # OS files
 .DS_Store

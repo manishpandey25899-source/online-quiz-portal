@@ -34,6 +34,12 @@ public class UserStreak {
         this.updatedAt = LocalDateTime.now();
     }
 
+    @PrePersist
+    @PreUpdate
+    protected void touchUpdatedAt() {
+        this.updatedAt = LocalDateTime.now();
+    }
+
     public Integer getUserId() {
         return userId;
     }

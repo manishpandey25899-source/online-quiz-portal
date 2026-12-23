@@ -14,7 +14,7 @@ public interface QuestionRepository extends JpaRepository<Question, Integer> {
     List<Question> findByCategoryId(Integer categoryId);
 
     @Query(
-            value = "SELECT * FROM questions WHERE category_id = ?1 ORDER BY RAND() LIMIT ?2",
+            value = "SELECT * FROM questions WHERE category_id = ?1 ORDER BY RANDOM() LIMIT ?2",
             nativeQuery = true
     )
     List<Question> findRandomQuestionsByCategory(
